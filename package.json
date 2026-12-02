@@ -1,0 +1,31 @@
+{
+  "name": "ask-me-about-simone",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build": "tsc -b && vite build",
+    "start": "node --env-file-if-exists=.env --import tsx server/devServer.ts",
+    "test": "node --import tsx --test server/chat.test.ts"
+  },
+  "dependencies": {
+    "@google/genai": "^1.30.0",
+    "@gsap/react": "^2.1.2",
+    "express": "^5.1.0",
+    "gsap": "^3.13.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "tsx": "^4.19.4",
+    "unpdf": "^1.4.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.0",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^5.0.0",
+    "typescript": "^5.8.2",
+    "vite": "^7.0.0"
+  }
+}

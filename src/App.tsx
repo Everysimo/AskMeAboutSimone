@@ -1,0 +1,272 @@
+import { useGSAP } from '@gsap/react';
+import gsap from 'gsap';
+import { Flip } from 'gsap/Flip';
+import { SplitText } from 'gsap/SplitText';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import ChatPanel from './components/ChatPanel';
+import Sidebar, { type Route } from './components/Sidebar';
+import type { Project } from './content/projects';
+import { normalizeLocale, UI_COPY, type Locale } from './i18n';
+import ProfilePage from './pages/ProfilePage';
+import ProjectsPage from './pages/ProjectsPage';
+
+gsap.registerPlugin(useGSAP, Flip, SplitText);
+
+type ThemePreset = 'violet' | 'teal' | 'emerald' | 'amber' | 'slate';
+
+const LANG_STORAGE_KEY = 'simone-lang';
+const VALID_THEMES = new Set<ThemePreset>(['violet', 'teal', 'emerald', 'amber', 'slate']);
+
+function parseRoute(hash: string): Route {
+  const clean = hash.replace(/^#\/?/, '').split('?')[0].toLowerCase();
+  if (clean === 'profile' || clean === 'projects') return clean;
+  return 'chat';
+}
+
+function sanitizeUrlParam(raw: string | null, maxLen: number): string | undefined {
+  if (!raw) return undefined;
+  const cleaned = raw
+    .replace(/[\u0000-\u001F\u007F<>`|\\]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, maxLen);
+  return cleaned || undefined;
+}
+
+function resolveInitialLocale(): Locale {
+  const queryLang = new URLSearchParams(window.location.search).get('lang');
+  if (queryLang) {
+    return normalizeLocale(queryLang, 'en');
+  }
+  try {
+    const saved = localStorage.getItem(LANG_STORAGE_KEY);
+    if (saved) return normalizeLocale(saved, 'en');
+  } catch {
+    // localStorage unavailable
+  }
+  return 'en';
+}
+
+function buildPrefilledContactMailto(company?: string, role?: string): string {
+  const subject =
+    company && role
+      ? `${role} opportunity at ${company} — Simone Spera`
+      : company
+        ? `Opportunity at ${company} — Simone Spera`
+        : 'Interview opportunity — Simone Spera';
+
+  const introLine =
+    company && role
+      ? `I just explored your interactive CV and would love to connect regarding the ${role} role at ${company}.`
+      : company
+        ? `I just explored your interactive CV and would love to connect regarding an engineering opportunity at ${company}.`
+        : 'I just explored your interactive CV and would love to connect regarding an engineering opportunity on our team.';
+
+  const body = [
+    'Hi Simone,',
+    '',
+    introLine,
+    '',
+    'Would you be available for a brief introductory call this week?',
+    '',
+    'Best regards,',
+  ].join('\n');
+
+  return `mailto:simone.spera.13@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+
+export default function App() {
+  const [lang, setLang] = useState<Locale>(resolveInitialLocale);
+  const [route, setRoute] = useState<Route>(() => parseRoute(window.location.hash));
+  const [dockOpen, setDockOpen] = useState<boolean>(() =>
+    window.matchMedia('(min-width: 900px)').matches,
+  );
+  const [attachedProject, setAttachedProject] = useState<Project | null>(null);
+
+  const stageRef = useRef<HTMLDivElement>(null);
+  const pageScrollRef = useRef<HTMLDivElement>(null);
+  const pendingFlipRef = useRef<Flip.FlipState | null>(null);
+  const pendingFlyRef = useRef<{ rect: DOMRect; title: string } | null>(null);
+
+  const t = UI_COPY[lang];
+
+  const visitorContext = useMemo(() => {
+    const params = new URLSearchParams(window.location.search);
+    const ref = params.get('ref')?.trim() || undefined;
+    const company = sanitizeUrlParam(params.get('company') ?? params.get('for'), 60);
+    const role = sanitizeUrlParam(params.get('role'), 80);
+    const rawTheme = params.get('theme')?.trim().toLowerCase() as ThemePreset | undefined;
+    const theme: ThemePreset = rawTheme && VALID_THEMES.has(rawTheme) ? rawTheme : 'violet';
+    return { ref, company, role, theme };
+  }, []);
+
+  const contactMailto = useMemo(
+    () => buildPrefilledContactMailto(visitorContext.company, visitorContext.role),
+    [visitorContext.company, visitorContext.role],
+  );
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    document.title = visitorContext.company
+      ? t.companyPageTitle(visitorContext.company)
+      : t.pageTitle;
+  }, [lang, t, visitorContext.company]);
+
+  useEffect(() => {
+    function handleHashChange() {
+      const nextRoute = parseRoute(window.location.hash);
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const shell = stageRef.current?.querySelector<HTMLElement>('.chat-shell');
+      const currentlyVisible = Boolean(shell && shell.style.display !== 'none');
+      if (!reduced && currentlyVisible) {
+        pendingFlipRef.current = Flip.getState(shell!);
+      } else {
+        pendingFlipRef.current = null;
+      }
+      setRoute(nextRoute);
+    }
+
+    window.addEventListener('hashchange', handleHashChange);
+    return () => window.removeEventListener('hashchange', handleHashChange);
+  }, []);
+
+  useLayoutEffect(() => {
+    pageScrollRef.current?.scrollTo({ top: 0 });
+
+    const state = pendingFlipRef.current;
+    pendingFlipRef.current = null;
+    if (!state) return;
+
+    const shell = stageRef.current?.querySelector<HTMLElement>('.chat-shell');
+    if (!shell || shell.style.display === 'none') return;
+
+    Flip.from(state, {
+      duration: 0.7,
+      ease: 'expo.inOut',
+      absolute: true,
+    });
+  }, [route]);
+
+  useEffect(() => {
+    const pending = pendingFlyRef.current;
+    if (!pending || !dockOpen || !attachedProject) return;
+    pendingFlyRef.current = null;
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    let cancelled = false;
+    let flyEl: HTMLDivElement | null = null;
+    let tl: gsap.core.Timeline | null = null;
+
+    const rafId = window.requestAnimationFrame(() => {
+      if (cancelled) return;
+      const target = stageRef.current?.querySelector<HTMLElement>('.context-chip');
+      if (!target) return;
+      const targetRect = target.getBoundingClientRect();
+      if (targetRect.width === 0 && targetRect.height === 0) return;
+
+      flyEl = document.createElement('div');
+      flyEl.className = 'fly-chip';
+      flyEl.textContent = pending.title;
+      flyEl.style.left = `${pending.rect.left}px`;
+      flyEl.style.top = `${pending.rect.top}px`;
+      document.body.appendChild(flyEl);
+
+      const dx = targetRect.left - pending.rect.left;
+      const dy = targetRect.top - pending.rect.top;
+
+      tl = gsap.timeline({
+        onComplete: () => {
+          flyEl?.remove();
+          flyEl = null;
+        },
+      });
+      tl.to(flyEl, { x: dx, duration: 0.6, ease: 'power1.in' }, 0)
+        .to(flyEl, { y: dy, duration: 0.6, ease: 'power3.out' }, 0)
+        .to(flyEl, { scale: 0.9, autoAlpha: 0.25, duration: 0.6, ease: 'power2.in' }, 0);
+    });
+
+    return () => {
+      cancelled = true;
+      window.cancelAnimationFrame(rafId);
+      tl?.kill();
+      flyEl?.remove();
+    };
+  }, [attachedProject, dockOpen]);
+
+  function switchLanguage(next: Locale) {
+    setLang(next);
+    try {
+      localStorage.setItem(LANG_STORAGE_KEY, next);
+    } catch {
+      // localStorage unavailable
+    }
+  }
+
+  const handleClearProject = useCallback(() => {
+    setAttachedProject(null);
+  }, []);
+
+  const handleToggleDock = useCallback(() => {
+    setDockOpen((prev) => !prev);
+  }, []);
+
+  const handleExpandChat = useCallback(() => {
+    window.location.hash = '#/';
+  }, []);
+
+  const askAboutProject = useCallback((project: Project, originEl: HTMLElement) => {
+    pendingFlyRef.current = {
+      rect: originEl.getBoundingClientRect(),
+      title: project.title,
+    };
+    setAttachedProject(project);
+    setDockOpen(true);
+  }, []);
+
+  const sheetOpen = route !== 'chat' && dockOpen;
+
+  return (
+    <div
+      ref={stageRef}
+      className={`stage ${sheetOpen ? 'stage--sheet-open' : ''}`}
+      data-theme={visitorContext.theme}
+      data-route={route}
+    >
+      <div className="ambient-layer" aria-hidden="true">
+        <div className="ambient-orb ambient-orb--violet" />
+        <div className="ambient-orb ambient-orb--teal" />
+      </div>
+
+      <Sidebar
+        lang={lang}
+        route={route}
+        onLang={switchLanguage}
+        contactMailto={contactMailto}
+      />
+
+      <div className="workspace">
+        {route !== 'chat' && (
+          <div ref={pageScrollRef} className="page-scroll">
+            {route === 'profile' ? (
+              <ProfilePage lang={lang} onAsk={() => setDockOpen(true)} />
+            ) : (
+              <ProjectsPage lang={lang} onAsk={askAboutProject} />
+            )}
+          </div>
+        )}
+
+        <ChatPanel
+          lang={lang}
+          visitorContext={visitorContext}
+          variant={route === 'chat' ? 'full' : 'dock'}
+          open={route === 'chat' ? true : dockOpen}
+          onToggle={handleToggleDock}
+          onExpand={handleExpandChat}
+          attachedProject={attachedProject}
+          onClearProject={handleClearProject}
+        />
+      </div>
+    </div>
+  );
+}

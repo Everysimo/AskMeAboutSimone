@@ -1,0 +1,265 @@
+import { useGSAP } from '@gsap/react';
+import gsap from 'gsap';
+import { SplitText } from 'gsap/SplitText';
+import { useRef } from 'react';
+import { PROFILE } from '../content/profile';
+import { UI_COPY, type Locale } from '../i18n';
+
+export interface ProfilePageProps {
+  lang: Locale;
+  onAsk: () => void;
+}
+
+export default function ProfilePage({ lang, onAsk }: ProfilePageProps) {
+  const pageRef = useRef<HTMLDivElement>(null);
+  const h1Ref = useRef<HTMLHeadingElement>(null);
+
+  const p = PROFILE[lang];
+  const t = UI_COPY[lang];
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        let split: SplitText | undefined;
+        let tl: gsap.core.Timeline | undefined;
+        let cancelled = false;
+
+        void document.fonts.ready.then(() => {
+          if (cancelled || !h1Ref.current || !pageRef.current) return;
+          split = SplitText.create(h1Ref.current, { type: 'lines', mask: 'lines' });
+          tl = gsap.timeline();
+          tl.from(split.lines, {
+            yPercent: 110,
+            stagger: 0.08,
+            duration: 0.8,
+            ease: 'expo.out',
+          }).from(
+            pageRef.current.querySelectorAll('.reveal'),
+            {
+              autoAlpha: 0,
+              y: 12,
+              stagger: 0.05,
+              duration: 0.5,
+              ease: 'power2.out',
+              clearProps: 'transform,opacity,visibility',
+            },
+            '-=0.45',
+          );
+        });
+
+        return () => {
+          cancelled = true;
+          tl?.kill();
+          split?.revert();
+        };
+      });
+    },
+    { scope: pageRef },
+  );
+
+  return (
+    <article ref={pageRef} className="editorial-page">
+      <header className="profile-hero">
+        <h1 ref={h1Ref} className="display profile-name">
+          {p.name}
+        </h1>
+        <p className="profile-headline reveal">{p.headline}</p>
+        <p className="profile-location reveal">{p.location}</p>
+        <div className="profile-hero-actions reveal">
+          <a
+            href="/Simone_Spera_CV.pdf"
+            download="Simone_Spera_CV.pdf"
+            className="page-btn page-btn--primary"
+          >
+            {t.footer.downloadCv}
+          </a>
+          <a
+            href="https://www.linkedin.com/in/simone-spera/"
+            target="_blank"
+            rel="noreferrer noopener"
+            className="page-btn page-btn--secondary"
+          >
+            LinkedIn
+          </a>
+        </div>
+      </header>
+
+      <section className="editorial-section reveal">
+        <h2 className="editorial-label">{t.profile.about}</h2>
+        <div className="editorial-body">
+          <p className="lead-copy">{p.summary}</p>
+        </div>
+      </section>
+
+      <section className="editorial-section reveal">
+        <h2 className="editorial-label">{t.profile.experience}</h2>
+        <div className="editorial-body">
+          <ol className="timeline">
+            {p.experience.map((exp) => (
+              <li key={`${exp.company}-${exp.period}`} className="timeline-item">
+                <span className="timeline-dot" aria-hidden="true" />
+                <div className="timeline-meta">
+                  <span className="muted-meta">{exp.period}</span>
+                  <span className="muted-meta">{exp.place}</span>
+                </div>
+                <h3 className="entry-title">
+                  {exp.role} —{' '}
+                  {exp.url ? (
+                    <a href={exp.url} target="_blank" rel="noreferrer noopener" className="inline-link">
+                      {exp.company}
+                    </a>
+                  ) : (
+                    exp.company
+                  )}
+                </h3>
+                <ul className="entry-list">
+                  {exp.highlights.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section className="editorial-section reveal">
+        <h2 className="editorial-label">{t.profile.education}</h2>
+        <div className="editorial-body">
+          <div className="stack-list">
+            {p.education.map((edu) => (
+              <div key={`${edu.school}-${edu.period}`} className="entry-block">
+                <div className="timeline-meta">
+                  <span className="muted-meta">{edu.period}</span>
+                  {edu.grade && <span className="grade-pill">{edu.grade}</span>}
+                </div>
+                <h3 className="entry-title">
+                  {edu.degree} —{' '}
+                  {edu.url ? (
+                    <a href={edu.url} target="_blank" rel="noreferrer noopener" className="inline-link">
+                      {edu.school}
+                    </a>
+                  ) : (
+                    edu.school
+                  )}
+                </h3>
+                <ul className="entry-list">
+                  {edu.highlights.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="editorial-section reveal">
+        <h2 className="editorial-label">
+          {t.profile.publications} & {t.profile.awards}
+        </h2>
+        <div className="editorial-body">
+          <ul className="pub-list">
+            {p.publications.map((pub) => (
+              <li key={pub.title} className="pub-item">
+                <span className="pub-title">
+                  {pub.url ? (
+                    <a href={pub.url} target="_blank" rel="noreferrer noopener" className="inline-link">
+                      {pub.title}
+                    </a>
+                  ) : (
+                    pub.title
+                  )}
+                </span>
+                <span className="muted-meta">
+                  {pub.venue}, {pub.year}
+                </span>
+              </li>
+            ))}
+          </ul>
+
+          <div className="awards-block">
+            {p.awards.map((award) => (
+              <div key={award.title} className="entry-block">
+                <div className="timeline-meta">
+                  <span className="muted-meta">{award.date}</span>
+                  <span className="muted-meta">{award.by}</span>
+                </div>
+                <h3 className="entry-title">
+                  {award.url ? (
+                    <a href={award.url} target="_blank" rel="noreferrer noopener" className="inline-link">
+                      {award.title}
+                    </a>
+                  ) : (
+                    award.title
+                  )}
+                </h3>
+                <p className="entry-copy">{award.summary}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="editorial-section reveal">
+        <h2 className="editorial-label">{t.profile.skills}</h2>
+        <div className="editorial-body">
+          <div className="skills-groups">
+            {p.skills.map((group) => (
+              <div key={group.label} className="skill-group">
+                <h3 className="skill-group__label">{group.label}</h3>
+                <div className="tag-row">
+                  {group.items.map((item) => (
+                    <span key={item} className="tag-pill">
+                      {item}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="editorial-section reveal">
+        <h2 className="editorial-label">{t.profile.languages}</h2>
+        <div className="editorial-body">
+          <div className="lang-facts">
+            {p.languages.map((item) => (
+              <div key={item.name} className="lang-fact">
+                <strong>{item.name}</strong>
+                <span className="muted-meta">{item.level}</span>
+              </div>
+            ))}
+          </div>
+          <ul className="entry-list">
+            {p.logistics.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section className="editorial-section reveal">
+        <h2 className="editorial-label">{t.profile.beyondWork}</h2>
+        <div className="editorial-body">
+          <div className="stack-list">
+            {p.beyondWork.map((item) => (
+              <div key={item.title} className="entry-block">
+                <h3 className="entry-title">{item.title}</h3>
+                <p className="entry-copy">{item.text}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <div className="profile-cta-row reveal">
+        <button type="button" className="page-btn page-btn--primary" onClick={onAsk}>
+          {t.profile.askCta}
+        </button>
+      </div>
+    </article>
+  );
+}
