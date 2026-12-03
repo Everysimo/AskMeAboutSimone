@@ -5,9 +5,10 @@ import { SplitText } from 'gsap/SplitText';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import ChatPanel from './components/ChatPanel';
 import Sidebar, { type Route } from './components/Sidebar';
-import type { Project } from './content/projects';
+import { PROJECTS, type Project } from './content/projects';
 import { normalizeLocale, UI_COPY, type Locale } from './i18n';
 import ProfilePage from './pages/ProfilePage';
+import ProjectDetailPage from './pages/ProjectDetailPage';
 import ProjectsPage from './pages/ProjectsPage';
 
 gsap.registerPlugin(useGSAP, Flip, SplitText);
@@ -17,10 +18,15 @@ type ThemePreset = 'violet' | 'teal' | 'emerald' | 'amber' | 'slate';
 const LANG_STORAGE_KEY = 'simone-lang';
 const VALID_THEMES = new Set<ThemePreset>(['violet', 'teal', 'emerald', 'amber', 'slate']);
 
-function parseRoute(hash: string): Route {
+function parseHash(hash: string): { route: Route; projectId?: string } {
   const clean = hash.replace(/^#\/?/, '').split('?')[0].toLowerCase();
-  if (clean === 'profile' || clean === 'projects') return clean;
-  return 'chat';
+  if (clean === 'profile') return { route: 'profile' };
+  if (clean === 'projects') return { route: 'projects' };
+  if (clean.startsWith('projects/')) {
+    const projectId = clean.slice('projects/'.length).replace(/\/+$/, '');
+    return { route: 'projects', projectId: projectId || undefined };
+  }
+  return { route: 'chat' };
 }
 
 function sanitizeUrlParam(raw: string | null, maxLen: number): string | undefined {
@@ -77,7 +83,11 @@ function buildPrefilledContactMailto(company?: string, role?: string): string {
 
 export default function App() {
   const [lang, setLang] = useState<Locale>(resolveInitialLocale);
-  const [route, setRoute] = useState<Route>(() => parseRoute(window.location.hash));
+  const [navState, setNavState] = useState<{ route: Route; projectId?: string }>(() =>
+    parseHash(window.location.hash),
+  );
+  const route = navState.route;
+  const projectId = navState.projectId;
   const [dockOpen, setDockOpen] = useState<boolean>(() =>
     window.matchMedia('(min-width: 900px)').matches,
   );
@@ -114,16 +124,20 @@ export default function App() {
 
   useEffect(() => {
     function handleHashChange() {
-      const nextRoute = parseRoute(window.location.hash);
+      const next = parseHash(window.location.hash);
+      const isDesktop = window.matchMedia('(min-width: 900px)').matches;
+      if (!isDesktop && next.route !== 'chat') {
+        setDockOpen(false);
+      }
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const shell = stageRef.current?.querySelector<HTMLElement>('.chat-shell');
       const currentlyVisible = Boolean(shell && shell.style.display !== 'none');
-      if (!reduced && currentlyVisible) {
+      if (!reduced && currentlyVisible && (isDesktop || next.route === 'chat')) {
         pendingFlipRef.current = Flip.getState(shell!);
       } else {
         pendingFlipRef.current = null;
       }
-      setRoute(nextRoute);
+      setNavState(next);
     }
 
     window.addEventListener('hashchange', handleHashChange);
@@ -141,11 +155,11 @@ export default function App() {
     if (!shell || shell.style.display === 'none') return;
 
     Flip.from(state, {
-      duration: 0.7,
+      duration: 0.35,
       ease: 'expo.inOut',
       absolute: true,
     });
-  }, [route]);
+  }, [route, projectId]);
 
   useEffect(() => {
     const pending = pendingFlyRef.current;
@@ -181,9 +195,9 @@ export default function App() {
           flyEl = null;
         },
       });
-      tl.to(flyEl, { x: dx, duration: 0.6, ease: 'power1.in' }, 0)
-        .to(flyEl, { y: dy, duration: 0.6, ease: 'power3.out' }, 0)
-        .to(flyEl, { scale: 0.9, autoAlpha: 0.25, duration: 0.6, ease: 'power2.in' }, 0);
+      tl.to(flyEl, { x: dx, duration: 0.34, ease: 'power1.in' }, 0)
+        .to(flyEl, { y: dy, duration: 0.34, ease: 'power3.out' }, 0)
+        .to(flyEl, { scale: 0.9, autoAlpha: 0.25, duration: 0.34, ease: 'power2.in' }, 0);
     });
 
     return () => {
@@ -224,6 +238,7 @@ export default function App() {
     setDockOpen(true);
   }, []);
 
+  const selectedProject = projectId ? PROJECTS.find((p) => p.id === projectId) : undefined;
   const sheetOpen = route !== 'chat' && dockOpen;
 
   return (
@@ -250,6 +265,8 @@ export default function App() {
           <div ref={pageScrollRef} className="page-scroll">
             {route === 'profile' ? (
               <ProfilePage lang={lang} onAsk={() => setDockOpen(true)} />
+            ) : selectedProject ? (
+              <ProjectDetailPage project={selectedProject} lang={lang} onAsk={askAboutProject} />
             ) : (
               <ProjectsPage lang={lang} onAsk={askAboutProject} />
             )}

@@ -120,7 +120,7 @@ Product & Forward Deployed Engineer and technical startup Co-Founder (co-founded
 - **Website**: https://www.unisa.it/
 - **Focus & Highlights**:
   - Core Focus: Software Engineering, Database Systems, Web Architectures, UX/UI Usability.
-  - Thesis: Developed web scraping pipelines, NLP models for semantic feature extraction, and ML classifiers to detect Dark Patterns and analysing user behaviour (clicks, dwell time, navigation patterns).
+  - Thesis: Developed web scraping pipelines, NLP models for semantic feature extraction, and ML classifiers to detect Dark Patterns and analysing user behaviour (clicks, dwell time, navigation patterns). Repository: https://github.com/Everysimo/DarkPattern_Thesis
 
 ---
 

@@ -13,6 +13,7 @@ export interface ExperienceItem {
   period: string;
   place: string;
   url?: string;
+  projectIds?: string[];
   highlights: string[];
 }
 
@@ -90,6 +91,7 @@ export const PROFILE: Record<Locale, ProfileData> = {
         role: 'Product & Mobile Engineer Consultant',
         period: 'Nov 2024 – Feb 2026',
         place: 'Italia',
+        projectIds: ['hapgree'],
         highlights: [
           'Progettati oltre 100 flussi UI/UX web e mobile per rendere intuitivo il calcolo dell’impronta CO2.',
           'Guidato il rilascio di 3 pipeline automatiche di ingestion (OCR su dispositivo, parsing AI scontrini, telemetria in background), riducendo del 65% errori e inserimenti manuali.',
@@ -101,6 +103,7 @@ export const PROFILE: Record<Locale, ProfileData> = {
         period: 'Lug 2023 – Nov 2025',
         place: 'Fisciano (SA), Italia',
         url: 'https://www.unisa.it/',
+        projectIds: ['cardefender', 'botanic-ar'],
         highlights: [
           'Sviluppate pipeline automatiche di raccolta ed etichettatura dati con modelli di Computer Vision (-40% tempo di training).',
           'Co-autore di oltre 10 pubblicazioni peer-reviewed su sistemi interattivi e HCI (conferenze internazionali A*, 2 premi Best Paper/Poster).',
@@ -248,6 +251,7 @@ export const PROFILE: Record<Locale, ProfileData> = {
         role: 'Product & Mobile Engineer Consultant',
         period: 'Nov 2024 – Feb 2026',
         place: 'Italy',
+        projectIds: ['hapgree'],
         highlights: [
           'Engineered 100+ web and mobile UI/UX workflows turning regulatory carbon accounting into clear user journeys.',
           'Delivered 3 automated data ingestion features (on-device OCR, AI receipt parsing, background telemetry), cutting manual errors by 65%.',
@@ -259,6 +263,7 @@ export const PROFILE: Record<Locale, ProfileData> = {
         period: 'Jul 2023 – Nov 2025',
         place: 'Fisciano (SA), Italy',
         url: 'https://www.unisa.it/',
+        projectIds: ['cardefender', 'botanic-ar'],
         highlights: [
           'Built automated computer-vision data collection and labeling pipelines accelerating model training cycles by 40%.',
           'Co-authored 10+ peer-reviewed HCI publications presented at A* international conferences (2 Best Paper/Poster awards).',

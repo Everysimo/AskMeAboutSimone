@@ -4,6 +4,8 @@ Multi-tenant full-stack operations platform for pet grooming salons (**Zampe Fel
 
 **Core Stack:** `React 18` · `TypeScript 5.8` · `Zustand 5` · `FullCalendar 6` · `Tailwind CSS 3` · `Flask 3.0` · `SQLAlchemy` · `Flask-SocketIO (Eventlet)` · `PostgreSQL 15` · `Docker Compose`
 
+**GitHub Repository:** https://github.com/Everysimo/GroomingPro
+
 ---
 
 ## Core Features & Visual Showcase

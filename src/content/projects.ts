@@ -67,8 +67,73 @@ export const PROJECTS: Project[] = [
     id: 'miocfo',
     title: 'MioCFO',
     period: '2026',
-    tech: ['AI Analytics', 'Banking Feeds', 'Invoice Ingestion', 'Cash-Flow Forecasting'], // TODO contenuti: sostituire con lo stack tecnico esatto
+    tech: ['React 18', 'TypeScript', 'Jotai', 'NestJS 11', 'Fastify', 'PostgreSQL', 'Prisma 7', 'Google Gemini', 'LangGraph', 'Langfuse'],
     links: [{ label: 'Sito web', url: 'https://www.miocfo.com/' }],
+    images: [
+      {
+        src: '/media/projects/miocfo/LandingPage.png',
+        alt: {
+          it: 'Landing page pubblica di MioCFO ("Il tuo CFO Virtuale") con anteprima dashboard',
+          en: 'MioCFO public landing page ("Your Virtual CFO") with dashboard preview',
+        },
+      },
+      {
+        src: '/media/projects/miocfo/Bank_accounts.png',
+        alt: {
+          it: 'Panoramica conti correnti, liquidità totale e importazione estratti conto PDF via AI',
+          en: 'Overview of bank accounts, total liquidity, and AI PDF bank statement import',
+        },
+      },
+      {
+        src: '/media/projects/miocfo/Transactions.png',
+        alt: {
+          it: 'Registro transazioni consolidato multi-conto con categorizzazione automatica',
+          en: 'Consolidated multi-account transaction ledger with automatic categorization',
+        },
+      },
+      {
+        src: '/media/projects/miocfo/Invoices.png',
+        alt: {
+          it: 'Caricamento fatture XML FatturaPA, PDF e immagini con categorizzazione AI',
+          en: 'FatturaPA XML, PDF, and image invoice upload with AI accounting categorization',
+        },
+      },
+      {
+        src: '/media/projects/miocfo/Invoices_Statistics.png',
+        alt: {
+          it: 'Statistiche mensili fatturato vs costi e calcolo IVA a credito/debito',
+          en: 'Monthly revenue vs. cost charts and credit/debit VAT breakdown',
+        },
+      },
+      {
+        src: '/media/projects/miocfo/Invoices_payments_Deadlines.png',
+        alt: {
+          it: 'Scadenzario entrate/uscite, avvisi urgenti e proiezione cash runway',
+          en: 'Inflow/outflow deadlines calendar, urgent alerts, and cash runway projection',
+        },
+      },
+      {
+        src: '/media/projects/miocfo/Economic_account.png',
+        alt: {
+          it: 'Conto economico (P&L) con ricavi, costi di produzione, margini operativi e personale',
+          en: 'Income statement (P&L) with revenues, production costs, operating margins, and labor costs',
+        },
+      },
+      {
+        src: '/media/projects/miocfo/Forecasting.png',
+        alt: {
+          it: 'Previsioni finanziarie pianificato vs consuntivo per ricavi, costi e cashflow',
+          en: 'Planned vs. actual forecasting charts for revenues, costs, and cashflow',
+        },
+      },
+      {
+        src: '/media/projects/miocfo/KPI.png',
+        alt: {
+          it: 'KPI finanziari in tempo reale (Ricavi, Margine, EBITDA, Cash Flow, DSO, DPO)',
+          en: 'Real-time financial KPIs (Revenues, First Margin, EBITDA, Cash Flow, DSO, DPO)',
+        },
+      },
+    ],
     copy: {
       it: {
         summary:
@@ -90,35 +155,6 @@ export const PROJECTS: Project[] = [
           'Built automated invoice ingestion and reconciliation workflows to cut manual bookkeeping.',
           'Implemented event-driven dashboards tracking liquidity, burn rate, and upcoming obligations.',
           'Integrated ML-driven cash runway forecasting across spend scenarios plus scheduled executive reporting.',
-        ],
-      },
-    },
-  },
-  {
-    id: 'commigo',
-    title: 'Commigo',
-    period: '2024 – 2026',
-    tech: ['React', 'Node.js', 'WebSocket', 'Docker'],
-    links: [{ label: 'Sito web', url: 'https://www.commigo.it' }],
-    copy: {
-      it: {
-        summary:
-          'Startup SaaS B2B co-fondata da zero per il coinvolgimento interattivo in tempo reale durante fiere ed eventi aziendali.',
-        role: 'Co-Founder & Forward Deployed Product Engineer',
-        did: [
-          'Guidata la technical discovery presso oltre 10 clienti enterprise B2B trasformando i bisogni operativi in flussi di produzione (€30.000+ di ricavi).',
-          'Analizzata la telemetria live su 15+ eventi (500+ utenti attivi), individuando l’attrito nell’onboarding e sostituendo la registrazione con un accesso guest zero-install (-40% tempo di accesso).',
-          'Progettata l’infrastruttura WebSocket real-time su Node.js, React e Docker mantenendo il 99,9% di uptime sotto picchi di concorrenza.',
-        ],
-      },
-      en: {
-        summary:
-          'B2B SaaS startup co-founded from scratch for real-time interactive audience engagement across enterprise events.',
-        role: 'Co-Founder & Forward Deployed Product Engineer',
-        did: [
-          'Led technical discovery across 10+ enterprise B2B clients, turning operational needs into production workflows (€30,000+ commercial revenue).',
-          'Analyzed live interaction telemetry across 15+ events (500+ active users) and shipped a zero-install guest join flow that cut onboarding time by 40%.',
-          'Architected real-time WebSocket state synchronization on Node.js, React, and Docker, sustaining 99.9% uptime under peak concurrency.',
         ],
       },
     },
@@ -165,6 +201,69 @@ export const PROJECTS: Project[] = [
           en: 'Client mobile workout view for logging sets, weight, and reps',
         },
       },
+      {
+        src: '/media/projects/fitrats/Invite_Clients.png',
+        alt: {
+          it: 'Modale invito clienti con link personalizzato del coach',
+          en: 'Coach invite client modal with personalized onboarding link',
+        },
+      },
+      {
+        src: '/media/projects/fitrats/Clients_QR.png',
+        alt: {
+          it: 'QR code e magic link per accesso rapido cliente da mobile',
+          en: 'Client QR code and magic login link for instant mobile access',
+        },
+      },
+      {
+        src: '/media/projects/fitrats/Notification.png',
+        alt: {
+          it: 'Centro notifiche per schede in scadenza e revisioni clienti',
+          en: 'Notification center highlighting expiring workout plans and client reviews',
+        },
+      },
+      {
+        src: '/media/projects/fitrats/Clients_List.png',
+        alt: {
+          it: 'Elenco clienti paginato con filtri stato e assegnazione rapida schede',
+          en: 'Paginated client directory with status filters and quick plan assignment',
+        },
+      },
+      {
+        src: '/media/projects/fitrats/Exercises_list.png',
+        alt: {
+          it: 'Libreria esercizi filtrabile per gruppo muscolare e pattern di forza',
+          en: 'Filterable exercise library by muscle group and strength pattern',
+        },
+      },
+      {
+        src: '/media/projects/fitrats/Templates.png',
+        alt: {
+          it: 'Template riutilizzabili di progressioni ed esercizi',
+          en: 'Reusable multi-week progression and exercise pool templates',
+        },
+      },
+      {
+        src: '/media/projects/fitrats/Training_sheets_list.png',
+        alt: {
+          it: 'Archivio schede salvate con duplicazione, blocco e assegnazione',
+          en: 'Saved workout plans archive with duplication, locking, and assignment',
+        },
+      },
+      {
+        src: '/media/projects/fitrats/Info_Esercizio_Mobile_Cliente.png',
+        alt: {
+          it: 'Modale mobile con media e istruzioni dettagliate dell’esercizio',
+          en: 'Client mobile exercise info modal with media preview and instructions',
+        },
+      },
+      {
+        src: '/media/projects/fitrats/Storico_Mobile_Cliente.png',
+        alt: {
+          it: 'Storico allenamenti e calendario check-in su vista mobile cliente',
+          en: 'Client mobile workout and check-in history calendar',
+        },
+      },
     ],
     copy: {
       it: {
@@ -194,7 +293,7 @@ export const PROJECTS: Project[] = [
     title: 'GroomingPro',
     period: '', // TODO contenuti: aggiungere periodo esatto
     tech: ['React', 'TypeScript', 'Zustand', 'FullCalendar', 'Flask', 'PostgreSQL', 'Socket.IO', 'WhatsApp API', 'Telegram', 'Docker'],
-    links: [], // TODO contenuti: aggiungere link pubblico o repository se disponibile
+    links: [{ label: 'GitHub', url: 'https://github.com/Everysimo/GroomingPro' }],
     images: [
       {
         src: '/media/projects/groomingpro/Home_Calendar.png',
@@ -231,6 +330,55 @@ export const PROJECTS: Project[] = [
           en: 'Interactive WhatsApp Business notifications and booking confirmation flows',
         },
       },
+      {
+        src: '/media/projects/groomingpro/Telegram.jpeg',
+        alt: {
+          it: 'Notifiche e comandi operativi su Telegram Bot',
+          en: 'Operational alerts and notifications on Telegram Bot',
+        },
+      },
+      {
+        src: '/media/projects/groomingpro/Home_Calendar_Notification.png',
+        alt: {
+          it: 'Calendario con centro notifiche in tempo reale via Socket.IO',
+          en: 'Calendar view with real-time Socket.IO notification center',
+        },
+      },
+      {
+        src: '/media/projects/groomingpro/Booking_List.png',
+        alt: {
+          it: 'Lista prenotazioni filtrabile per stato, cliente e servizio',
+          en: 'Filterable booking list by status, client, and grooming service',
+        },
+      },
+      {
+        src: '/media/projects/groomingpro/Manal_EntryBooking.png',
+        alt: {
+          it: 'Wizard creazione prenotazione con matrice tempi per taglia e pelo',
+          en: 'Manual booking wizard with duration matrix by pet size and coat',
+        },
+      },
+      {
+        src: '/media/projects/groomingpro/Messages_Ruels.png',
+        alt: {
+          it: 'Configurazione regole e trigger per promemoria automatici',
+          en: 'Automated message rules and scheduling triggers configuration',
+        },
+      },
+      {
+        src: '/media/projects/groomingpro/Shop_And_Messages_App_Configuration.png',
+        alt: {
+          it: 'Impostazioni salone e integrazioni canali di messaggistica',
+          en: 'Salon settings and messaging channel integrations',
+        },
+      },
+      {
+        src: '/media/projects/groomingpro/DesktopNotificationWithPersonalizedSounds.png',
+        alt: {
+          it: 'Notifiche desktop con avvisi sonori personalizzati',
+          en: 'Desktop notifications with personalized sound alerts',
+        },
+      },
     ],
     copy: {
       it: {
@@ -259,8 +407,115 @@ export const PROJECTS: Project[] = [
     id: 'hapgree',
     title: 'Hapgree',
     period: '2024 – 2026',
-    tech: ['OCR', 'AI Parsing', 'Middleware Cache', 'Mobile & Web UX'],
+    tech: ['Flutter', 'Dart', 'TypeScript', 'Fastify', 'MySQL', 'Prisma', 'OCR', 'OpenAPI', 'Firebase'],
     links: [], // TODO contenuti: aggiungere link app/sito se pubblico
+    images: [
+      {
+        src: '/media/projects/hapgree/Onboarding.jpeg',
+        alt: {
+          it: 'Flusso di onboarding mobile di HapGree sugli obiettivi di sostenibilità',
+          en: 'HapGree mobile onboarding flow introducing sustainability goals',
+        },
+      },
+      {
+        src: '/media/projects/hapgree/HomePage_Recap.jpeg',
+        alt: {
+          it: 'Dashboard principale con anello settimanale CO2 e riepilogo giornaliero',
+          en: 'Main dashboard with weekly CO2 progress ring and daily summary',
+        },
+      },
+      {
+        src: '/media/projects/hapgree/HomePage_reacp_Movement.jpeg',
+        alt: {
+          it: 'Feed attività recenti e metriche di mobilità sincronizzate',
+          en: 'Recent CO2 activities feed and synced physical movement metrics',
+        },
+      },
+      {
+        src: '/media/projects/hapgree/Background_Movement_Tracker.jpeg',
+        alt: {
+          it: 'Tracker mobilità in background con mappa live e tachimetro',
+          en: 'Background mobility tracker with live route map and speedometer',
+        },
+      },
+      {
+        src: '/media/projects/hapgree/Background_MOvement_Tracker_Statistics.jpeg',
+        alt: {
+          it: 'Statistiche di guida: distanza, velocità media e driving score',
+          en: 'Driving analysis statistics: distance, average speed, and driving score',
+        },
+      },
+      {
+        src: '/media/projects/hapgree/FitnessAPp_Integration.jpeg',
+        alt: {
+          it: 'Integrazione nativa con Google Health Connect e Apple Health',
+          en: 'Native integration with Google Health Connect and Apple Health',
+        },
+      },
+      {
+        src: '/media/projects/hapgree/Barcode__scanning.jpeg',
+        alt: {
+          it: 'Scansione codici a barre alimentari con database OpenFoodFacts',
+          en: 'Food barcode scanning integrated with OpenFoodFacts CO2 data',
+        },
+      },
+      {
+        src: '/media/projects/hapgree/AI_resarch_fallback.jpeg',
+        alt: {
+          it: 'Ricerca fallback AI per prodotti alimentari non presenti in cache',
+          en: 'AI/database fallback lookup for uncached food products',
+        },
+      },
+      {
+        src: '/media/projects/hapgree/Recipes_Extracted.jpeg',
+        alt: {
+          it: 'Estrazione OCR su scontrino e calcolo CO2 riga per riga',
+          en: 'On-device receipt OCR extraction and line-by-line CO2 calculation',
+        },
+      },
+      {
+        src: '/media/projects/hapgree/ChallengesAndRewards.jpeg',
+        alt: {
+          it: 'Sfide giornaliere e settimanali con timer e riscatto premi',
+          en: 'Daily and weekly CO2 challenges with countdowns and reward claiming',
+        },
+      },
+      {
+        src: '/media/projects/hapgree/Groups.jpeg',
+        alt: {
+          it: 'Gruppi CO2 pubblici e privati con codici d’invito',
+          en: 'Public and private CO2 groups with invite codes',
+        },
+      },
+      {
+        src: '/media/projects/hapgree/Leaderbords.jpeg',
+        alt: {
+          it: 'Classifiche a podio globali, giornaliere, settimanali e mensili',
+          en: 'Podium-style leaderboards filterable by global and time periods',
+        },
+      },
+      {
+        src: '/media/projects/hapgree/OffsettingProgects.jpeg',
+        alt: {
+          it: 'Catalogo progetti verificati di compensazione CO2',
+          en: 'Verified carbon-offsetting projects catalog',
+        },
+      },
+      {
+        src: '/media/projects/hapgree/Amount_Offsetting.jpeg',
+        alt: {
+          it: 'Calcolatore compensazione EUR-to-kg CO2 con preset temporali',
+          en: 'Custom EUR-to-kg CO2 compensation calculator with presets',
+        },
+      },
+      {
+        src: '/media/projects/hapgree/Paypal_offsetting.jpeg',
+        alt: {
+          it: 'Checkout compensazione CO2 integrato con PayPal e carta',
+          en: 'Carbon offsetting checkout integrated with PayPal and card',
+        },
+      },
+    ],
     copy: {
       it: {
         summary:
@@ -290,6 +545,7 @@ export const PROJECTS: Project[] = [
     period: '2024 – 2025',
     tech: ['Unity', 'C#', 'Computer Vision (YOLO)', 'Mixed Reality', 'HCI'],
     links: [
+      { label: 'GitHub', url: 'https://github.com/Everysimo/cARdefender' },
       { label: 'Demo video', url: 'https://www.youtube.com/watch?v=6SNgpwjNY0M' },
       { label: 'Paper IEEE', url: 'https://ieeexplore.ieee.org/abstract/document/11236242' },
     ],
@@ -404,6 +660,41 @@ export const PROJECTS: Project[] = [
           'Built a Unity Digital Twin campus featuring a lecture hall, social zone, and interactive fire-safety training stage.',
           'Implemented distributed real-time state sync with voice and spatial interaction for 30+ concurrent VR users.',
           'Won both 1st Prize Technical Jury and Young Jury Prize at App Challenge Hackathon 2023 with Engineering Group Metaverse Lab.',
+        ],
+      },
+    },
+  },
+  {
+    id: 'travelty',
+    title: 'Travelty (IUM)',
+    period: '2022',
+    tech: ['Figma', 'UX/UI Design', 'HCI', 'Accessibility', 'Mobile App'],
+    links: [
+      { label: 'GitHub', url: 'https://github.com/Everysimo/IUM-2022-travelty' },
+      {
+        label: 'Figma (1.3k+ users)',
+        url: 'https://www.figma.com/community/file/1228772501955251081/community-based-travel-app',
+      },
+    ],
+    copy: {
+      it: {
+        summary:
+          'App community-based per scoprire e valutare luoghi in città con focus su affidabilità delle recensioni, trasporti e accessibilità (1.3k+ utenti su Figma).',
+        role: 'UX/UI Designer & Mobile Developer',
+        did: [
+          'Progettata piattaforma UGC per condividere luoghi di interesse (ristoranti, bar, parchi, musei) con foto, contatti, posizione e servizi offerti.',
+          'Implementato doppio sistema di valutazione: upvote/downvote per far emergere le info più affidabili (filtrando recensioni false) e rating 1–5 stelle.',
+          'Integrate guide di navigazione urbana (trasporto pubblico, bus/treni, percorsi auto/bici) e schede di accessibilità per utenti con disabilità motorie (rampe, ascensori, bagni e parcheggi).',
+        ],
+      },
+      en: {
+        summary:
+          'Community-based travel and city-guide app focused on crowd-verified reliability, transit navigation, and accessibility (1.3k+ Figma Community users).',
+        role: 'UX/UI Designer & Mobile Developer',
+        did: [
+          'Designed a user-generated city guide to share places of interest (restaurants, shops, parks, museums) with photos, contacts, and service details.',
+          'Built a dual rating system combining upvote/downvote credibility ranking (filtering fake or inappropriate reviews) with 1–5 star place ratings.',
+          'Added city transit and route tips (bus, train, driving, cycling) plus dedicated wheelchair accessibility info (ramps, elevators, restrooms, and parking).',
         ],
       },
     },

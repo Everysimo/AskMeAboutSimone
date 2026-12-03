@@ -499,11 +499,13 @@ test('workspace knowledge base loads all 4 real docs without placeholders and ev
   assert.match(content, /--- DOCUMENTO: 02-projects-case-studies\.md ---/);
   assert.match(content, /--- DOCUMENTO: projects\/fitrats\.md ---/);
   assert.match(content, /--- DOCUMENTO: projects\/groomingpro\.md ---/);
+  assert.match(content, /--- DOCUMENTO: projects\/hapgree\.md ---/);
+  assert.match(content, /--- DOCUMENTO: projects\/miocfo\.md ---/);
   assert.doesNotMatch(content, /esempio/i);
   assert.doesNotMatch(content, /```/);
 
   const mediaUrls = [...content.matchAll(/!\[[^\]]*\]\((\/media\/[^)\s]+)\)/g)].map((m) => m[1]);
-  assert.equal(mediaUrls.length, 26);
+  assert.equal(mediaUrls.length, 50);
 
   const publicDir = path.resolve(process.cwd(), 'public');
   for (const mediaUrl of mediaUrls) {

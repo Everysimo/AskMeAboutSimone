@@ -3,6 +3,7 @@ import gsap from 'gsap';
 import { SplitText } from 'gsap/SplitText';
 import { useRef } from 'react';
 import { PROFILE } from '../content/profile';
+import { PROJECTS } from '../content/projects';
 import { UI_COPY, type Locale } from '../i18n';
 
 export interface ProfilePageProps {
@@ -31,20 +32,20 @@ export default function ProfilePage({ lang, onAsk }: ProfilePageProps) {
           tl = gsap.timeline();
           tl.from(split.lines, {
             yPercent: 110,
-            stagger: 0.08,
-            duration: 0.8,
+            stagger: 0.04,
+            duration: 0.4,
             ease: 'expo.out',
           }).from(
             pageRef.current.querySelectorAll('.reveal'),
             {
               autoAlpha: 0,
-              y: 12,
-              stagger: 0.05,
-              duration: 0.5,
+              y: 10,
+              stagger: 0.025,
+              duration: 0.28,
               ease: 'power2.out',
               clearProps: 'transform,opacity,visibility',
             },
-            '-=0.45',
+            '-=0.22',
           );
         });
 
@@ -118,9 +119,47 @@ export default function ProfilePage({ lang, onAsk }: ProfilePageProps) {
                     <li key={item}>{item}</li>
                   ))}
                 </ul>
+                {exp.projectIds && exp.projectIds.length > 0 && (
+                  <div className="exp-project-links">
+                    {exp.projectIds.map((pid) => {
+                      const proj = PROJECTS.find((item) => item.id === pid);
+                      if (!proj) return null;
+                      return (
+                        <a key={pid} href={`#/projects/${pid}`} className="exp-project-pill">
+                          <span>{proj.title}</span>
+                          <span aria-hidden="true">→</span>
+                        </a>
+                      );
+                    })}
+                  </div>
+                )}
               </li>
             ))}
           </ol>
+        </div>
+      </section>
+
+      <section className="editorial-section reveal">
+        <h2 className="editorial-label">{t.projects.title}</h2>
+        <div className="editorial-body">
+          <ul className="profile-projects-list">
+            {PROJECTS.slice(0, 5).map((proj) => (
+              <li key={proj.id} className="profile-project-item">
+                <a href={`#/projects/${proj.id}`} className="profile-project-link">
+                  <div className="profile-project-head">
+                    <span className="profile-project-title">{proj.title}</span>
+                    {proj.period && <span className="muted-meta">{proj.period}</span>}
+                  </div>
+                  <p className="profile-project-summary">{proj.copy[lang].summary}</p>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <div className="profile-projects-more">
+            <a href="#/projects" className="page-btn page-btn--secondary">
+              {t.projects.viewAllProjects} →
+            </a>
+          </div>
         </div>
       </section>
 

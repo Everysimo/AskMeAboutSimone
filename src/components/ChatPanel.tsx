@@ -176,29 +176,29 @@ export default function ChatPanel({
         const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
         tl.from(shellRef.current, {
           autoAlpha: 0,
-          y: 18,
-          scale: 0.985,
-          duration: 0.6,
+          y: 12,
+          scale: 0.99,
+          duration: 0.32,
           clearProps: 'transform,opacity,visibility',
         });
         if (visitorContext.company) {
           tl.from(
             '.company-pill',
-            { autoAlpha: 0, y: -6, scale: 0.96, duration: 0.32, clearProps: 'transform,opacity,visibility' },
-            '-=0.35',
+            { autoAlpha: 0, y: -4, scale: 0.97, duration: 0.2, clearProps: 'transform,opacity,visibility' },
+            '-=0.18',
           );
         }
         tl.from(
           '.prompt-chip',
           {
             autoAlpha: 0,
-            y: 10,
-            stagger: 0.045,
-            duration: 0.36,
+            y: 8,
+            stagger: 0.025,
+            duration: 0.22,
             ease: 'power2.out',
             clearProps: 'transform,opacity,visibility',
           },
-          '-=0.3',
+          '-=0.18',
         );
       });
     },
@@ -224,7 +224,7 @@ export default function ChatPanel({
           {
             scale: 1,
             autoAlpha: 1,
-            duration: 0.35,
+            duration: 0.22,
             ease: 'back.out(1.4)',
             transformOrigin: 'bottom right',
             clearProps: 'transform,opacity,visibility',
@@ -245,8 +245,8 @@ export default function ChatPanel({
         if (latest) {
           gsap.fromTo(
             latest,
-            { autoAlpha: 0, y: 8 },
-            { autoAlpha: 1, y: 0, duration: 0.28, ease: 'power2.out', clearProps: 'transform,opacity,visibility' },
+            { autoAlpha: 0, y: 6 },
+            { autoAlpha: 1, y: 0, duration: 0.18, ease: 'power2.out', clearProps: 'transform,opacity,visibility' },
           );
         }
       });
@@ -260,7 +260,7 @@ export default function ChatPanel({
     gsap.fromTo(
       sendBtnRef.current,
       { scale: 0.9 },
-      { scale: 1, duration: 0.24, ease: 'back.out(2)' },
+      { scale: 1, duration: 0.16, ease: 'back.out(2)' },
     );
   });
 
@@ -804,12 +804,12 @@ export default function ChatPanel({
             width="100%"
             height="auto"
             borderRadius={26}
-            backgroundOpacity={0.55}
-            saturation={1.45}
-            brightness={96}
-            blur={10}
-            displace={0.35}
-            distortionScale={-60}
+            backgroundOpacity={0.22}
+            saturation={1.65}
+            brightness={104}
+            blur={14}
+            displace={0.2}
+            distortionScale={-40}
             className={`composer-glass ${jdMode ? 'composer-glass--jd' : ''}`}
           >
             <div className="composer-tools">
@@ -817,6 +817,8 @@ export default function ChatPanel({
                 type="button"
                 className={`jd-toggle-btn ${jdMode ? 'jd-toggle-btn--active' : ''}`}
                 aria-pressed={jdMode}
+                aria-label={t.jdToggleTitle}
+                title={t.jdToggleTitle}
                 onClick={() => {
                   setJdMode((prev) => {
                     const next = !prev;
@@ -829,33 +831,16 @@ export default function ChatPanel({
                   textareaRef.current?.focus();
                 }}
               >
-                {t.jdToggleLabel}
-              </button>
-              <button
-                type="button"
-                className="jd-pdf-icon-btn"
-                onClick={() => pdfInputRef.current?.click()}
-                disabled={loading}
-                aria-label={t.jdUploadAria}
-                title={t.jdUploadAria}
-              >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                   <path
-                    d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6z"
+                    d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"
                     stroke="currentColor"
-                    strokeWidth="1.9"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                  <path
-                    d="M14 2v6h6M12 18v-6m-2.5 2.5L12 12l2.5 2.5"
-                    stroke="currentColor"
-                    strokeWidth="1.9"
+                    strokeWidth="2"
                     strokeLinecap="round"
                     strokeLinejoin="round"
                   />
                 </svg>
-                <span>PDF</span>
+                <span>{t.jdToggleLabel}</span>
               </button>
             </div>
             <textarea

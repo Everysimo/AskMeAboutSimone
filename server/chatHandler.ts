@@ -277,7 +277,7 @@ function sanitizeMessages(
   return { ok: true, messages: bounded };
 }
 
-const FALLBACK_MODEL = 'gemini-3-flash-preview';
+const FALLBACK_MODEL = 'gemini-3.5-flash-lite';
 
 export function extractFollowUps(rawText: string): { reply: string; suggestions: string[] } {
   const lines = rawText.replace(/\r\n?/g, '\n').split('\n');
@@ -387,8 +387,8 @@ async function callGemini(params: {
       const status = (err as { status?: number })?.status;
       const name = (err as { name?: string })?.name;
       const isTimeout = name === 'AbortError' || name === 'TimeoutError';
-      // Only fall back when the primary model is unavailable/overloaded or times out
-      if (status !== 503 && status !== 404 && !isTimeout) throw err;
+      // Only fall back when the primary model is unavailable/overloaded, rate-limited, or times out
+      if (status !== 503 && status !== 404 && status !== 429 && !isTimeout) throw err;
     }
   }
 

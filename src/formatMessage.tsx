@@ -236,7 +236,7 @@ export function ImageCarousel({ items, lang }: { items: CarouselItem[]; lang: Lo
             {
               scale: 1,
               autoAlpha: 1,
-              duration: 0.28,
+              duration: 0.18,
               ease: 'power3.out',
               clearProps: 'transform,opacity,visibility',
             },
@@ -250,7 +250,7 @@ export function ImageCarousel({ items, lang }: { items: CarouselItem[]; lang: Lo
             x: 0,
             autoAlpha: 1,
             scale: 1,
-            duration: 0.36,
+            duration: 0.22,
             ease: 'power3.out',
             clearProps: 'transform,opacity,visibility',
           },

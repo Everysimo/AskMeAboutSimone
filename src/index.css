@@ -961,9 +961,9 @@ dialog.media-lightbox {
   padding: 0;
   border: 0;
   background: transparent;
-  max-width: min(94vw, 1080px);
+  width: min(94vw, 1020px);
+  max-width: min(94vw, 1020px);
   max-height: 92dvh;
-  width: fit-content;
   overflow: visible;
 }
 
@@ -974,6 +974,7 @@ dialog.media-lightbox::backdrop {
 }
 
 .media-lightbox__panel {
+  width: 100%;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -1024,6 +1025,8 @@ dialog.media-lightbox::backdrop {
 
 .media-lightbox__stage {
   position: relative;
+  width: 100%;
+  height: min(72dvh, 640px);
   border-radius: 12px;
   overflow: hidden;
   background: var(--canvas);
@@ -1032,12 +1035,15 @@ dialog.media-lightbox::backdrop {
 }
 
 .media-lightbox__video {
-  width: min(86vw, 900px);
-  aspect-ratio: 16 / 9;
+  width: 100%;
+  height: 100%;
   background: #000000;
 }
 
 .lightbox-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
   z-index: 2;
   width: 46px;
   height: 46px;
@@ -1047,15 +1053,18 @@ dialog.media-lightbox::backdrop {
 }
 
 .media-lightbox__slide {
+  width: 100%;
+  height: 100%;
   display: grid;
   place-items: center;
+  padding: 12px;
   will-change: transform, opacity;
 }
 
 .media-lightbox__stage img {
   display: block;
-  max-width: min(88vw, 1020px);
-  max-height: 76dvh;
+  max-width: 100%;
+  max-height: 100%;
   width: auto;
   height: auto;
   object-fit: contain;
@@ -1457,17 +1466,34 @@ button.media-ext-link:hover {
 }
 
 .composer-glass {
-  min-height: 54px;
+  min-height: 50px;
+  height: auto !important;
+  overflow: visible;
+  background: rgba(255, 255, 255, 0.56) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(185%) !important;
+  backdrop-filter: blur(26px) saturate(185%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.4),
+    0 8px 28px -10px rgba(18, 19, 26, 0.12),
+    0 2px 6px -1px rgba(18, 19, 26, 0.04) !important;
 }
 
 .composer-glass--jd {
-  box-shadow: 0 0 0 1.5px var(--violet-border);
+  border-color: var(--violet-border);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    0 0 0 1.5px var(--violet-border),
+    0 8px 28px -10px rgba(18, 19, 26, 0.12) !important;
 }
 
 .composer-glass .glass-surface__content {
-  padding: 6px 6px 6px 10px;
+  height: auto;
+  min-height: 48px;
+  padding: 6px 7px 6px 10px;
   gap: 8px;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
 }
 
@@ -1482,8 +1508,11 @@ button.media-ext-link:hover {
 .jd-toggle-btn {
   appearance: none;
   flex-shrink: 0;
-  border: 1px solid rgba(18, 19, 26, 0.1);
-  background: rgba(255, 255, 255, 0.72);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid rgba(18, 19, 26, 0.08);
+  background: rgba(255, 255, 255, 0.68);
   color: var(--ink-muted);
   font: inherit;
   font-size: 0.74rem;
@@ -1491,6 +1520,7 @@ button.media-ext-link:hover {
   padding: 6px 10px;
   border-radius: 999px;
   cursor: pointer;
+  white-space: nowrap;
   transition: color 0.16s ease, background 0.16s ease, border-color 0.16s ease;
 }
 
@@ -1597,7 +1627,15 @@ button.media-ext-link:hover {
   }
 
   .composer-input {
-    font-size: 16px;
+    font-size: 0.875rem;
+    line-height: 1.35;
+    padding: 6px 0;
+  }
+
+  .composer-input:placeholder-shown {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .message-item {
@@ -1620,14 +1658,19 @@ button.media-ext-link:hover {
 
 @media (max-width: 480px) {
   .composer-glass .glass-surface__content {
-    flex-wrap: wrap;
-    padding: 8px 8px 8px 12px;
+    flex-wrap: nowrap;
+    padding: 5px 6px 5px 8px;
+    gap: 6px;
   }
 
-  .composer-tools {
-    width: 100%;
-    justify-content: flex-start;
-    padding-bottom: 2px;
+  .jd-toggle-btn {
+    padding: 6px 9px;
+    font-size: 0.72rem;
+  }
+
+  .send-btn {
+    width: 36px;
+    height: 36px;
   }
 
   .jd-banner {

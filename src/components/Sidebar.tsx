@@ -107,13 +107,15 @@ export default function Sidebar({ lang, route, onLang, contactMailto }: SidebarP
       if (!active) return;
 
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const targetY = active.offsetTop + 8;
+      const targetH = Math.max(18, active.offsetHeight - 16);
       if (reduced) {
-        gsap.set(indicator, { y: active.offsetTop, height: active.offsetHeight });
+        gsap.set(indicator, { y: targetY, height: targetH });
       } else {
         gsap.to(indicator, {
-          y: active.offsetTop,
-          height: active.offsetHeight,
-          duration: 0.4,
+          y: targetY,
+          height: targetH,
+          duration: 0.22,
           ease: 'power3.out',
         });
       }
@@ -136,18 +138,18 @@ export default function Sidebar({ lang, route, onLang, contactMailto }: SidebarP
           const tl = gsap.timeline();
           tl.set(scrim, { display: 'block' })
             .set(drawer, { display: 'flex' })
-            .fromTo(scrim, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.25, ease: 'power2.out' })
+            .fromTo(scrim, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.16, ease: 'power2.out' })
             .fromTo(
               drawer,
               { xPercent: -100 },
-              { xPercent: 0, duration: 0.45, ease: 'expo.out' },
+              { xPercent: 0, duration: 0.26, ease: 'expo.out' },
               '<',
             )
             .fromTo(
               drawer.querySelectorAll('.nav-link'),
-              { autoAlpha: 0, x: -12 },
-              { autoAlpha: 1, x: 0, stagger: 0.04, duration: 0.3, ease: 'power2.out', clearProps: 'transform,opacity,visibility' },
-              '-=0.25',
+              { autoAlpha: 0, x: -10 },
+              { autoAlpha: 1, x: 0, stagger: 0.025, duration: 0.18, ease: 'power2.out', clearProps: 'transform,opacity,visibility' },
+              '-=0.14',
             );
         }
       } else if (wasOpenRef.current) {
@@ -156,8 +158,8 @@ export default function Sidebar({ lang, route, onLang, contactMailto }: SidebarP
           gsap.set(drawer, { xPercent: -100, display: 'none' });
         } else {
           const tl = gsap.timeline();
-          tl.to(drawer, { xPercent: -100, duration: 0.32, ease: 'power3.in' })
-            .to(scrim, { autoAlpha: 0, duration: 0.24, ease: 'power2.in' }, '<')
+          tl.to(drawer, { xPercent: -100, duration: 0.2, ease: 'power3.in' })
+            .to(scrim, { autoAlpha: 0, duration: 0.15, ease: 'power2.in' }, '<')
             .set([scrim, drawer], { display: 'none' });
         }
       } else {
@@ -191,14 +193,14 @@ export default function Sidebar({ lang, route, onLang, contactMailto }: SidebarP
   function renderRailFooter(onAction?: () => void) {
     return (
       <div className="rail-footer">
-        <div className="rail-links">
+        <div className="rail-contacts">
           <a
             href="mailto:simone.spera.13@gmail.com"
-            className="rail-icon-link"
+            className="rail-contact-item"
             aria-label={t.footer.emailAria}
             title="simone.spera.13@gmail.com"
           >
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <rect x="3" y="5" width="18" height="14" rx="2.5" stroke="currentColor" strokeWidth="1.9" />
               <path
                 d="M4 7l8 6 8-6"
@@ -208,14 +210,15 @@ export default function Sidebar({ lang, route, onLang, contactMailto }: SidebarP
                 strokeLinejoin="round"
               />
             </svg>
+            <span>simone.spera.13@gmail.com</span>
           </a>
           <a
             href="tel:+393313355612"
-            className="rail-icon-link"
+            className="rail-contact-item"
             aria-label={t.footer.phoneAria}
             title="+39 331 335 5612"
           >
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path
                 d="M22 16.92v3a2 2 0 01-2.18 2 19.8 19.8 0 01-8.63-3.07 19.5 19.5 0 01-6-6A19.8 19.8 0 012.12 4.18 2 2 0 014.11 2h3a2 2 0 012 1.72c.12.96.36 1.9.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0122 16.92z"
                 stroke="currentColor"
@@ -224,30 +227,72 @@ export default function Sidebar({ lang, route, onLang, contactMailto }: SidebarP
                 strokeLinejoin="round"
               />
             </svg>
+            <span>+39 331 335 5612</span>
           </a>
+        </div>
+
+        <div className="rail-social-row">
           <a
             href="https://www.linkedin.com/in/simone-spera/"
             target="_blank"
             rel="noreferrer noopener"
-            className="rail-text-link"
+            className="rail-social-btn"
+            aria-label="LinkedIn"
+            title="LinkedIn"
           >
-            LinkedIn
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-4 0v7h-4v-7a6 6 0 016-6zM2 9h4v12H2z"
+                stroke="currentColor"
+                strokeWidth="1.9"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <circle cx="4" cy="4" r="2" stroke="currentColor" strokeWidth="1.9" />
+            </svg>
           </a>
           <a
             href="https://github.com/Everysimo"
             target="_blank"
             rel="noreferrer noopener"
-            className="rail-text-link"
+            className="rail-social-btn"
+            aria-label="GitHub"
+            title="GitHub"
           >
-            GitHub
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 00-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0020 4.77 5.07 5.07 0 0019.91 1S18.73.65 16 2.48a13.38 13.38 0 00-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 005 4.77a5.44 5.44 0 00-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 009 18.13V22"
+                stroke="currentColor"
+                strokeWidth="1.9"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
           </a>
           <a
             href="https://scholar.google.com/citations?user=K4UmdX4AAAAJ&hl=it"
             target="_blank"
             rel="noreferrer noopener"
-            className="rail-text-link"
+            className="rail-social-btn"
+            aria-label="Google Scholar"
+            title="Google Scholar"
           >
-            Scholar
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="M12 3L2 9l10 6 10-6-10-6z"
+                stroke="currentColor"
+                strokeWidth="1.9"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M6 12v5c0 1.66 2.69 3 6 3s6-1.34 6-3v-5"
+                stroke="currentColor"
+                strokeWidth="1.9"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
           </a>
         </div>
 
@@ -282,10 +327,6 @@ export default function Sidebar({ lang, route, onLang, contactMailto }: SidebarP
             <span>{t.footer.contactNow}</span>
           </a>
         </div>
-
-        <div className="rail-lang-row">
-          <LangSwitch lang={lang} onLang={onLang} ariaLabel={t.langGroupAria} />
-        </div>
       </div>
     );
   }
@@ -293,6 +334,10 @@ export default function Sidebar({ lang, route, onLang, contactMailto }: SidebarP
   return (
     <>
       <aside className="sidebar" aria-label={t.nav.ariaLabel}>
+        <div className="sidebar-top-lang">
+          <LangSwitch lang={lang} onLang={onLang} ariaLabel={t.langGroupAria} />
+        </div>
+
         <div className="sidebar-brand">
           <a href="#/" className="sidebar-brand__link">
             <span className="status-dot" aria-hidden="true" />

@@ -79,6 +79,7 @@
 - **Organization**: University of Glasgow & University of Salerno
 - **Role**: Lead HCI & Mixed Reality Researcher
 - **Links**:
+  - GitHub: https://github.com/Everysimo/cARdefender
   - Demo Video: https://www.youtube.com/watch?v=6SNgpwjNY0M
   - IEEE Paper: https://ieeexplore.ieee.org/abstract/document/11236242
 - **Summary**: Spearheaded UX research and system engineering for real-time object tracking in high-speed mobile environments, awarded Best Poster at IEEE ISMAR 2025.
@@ -136,3 +137,22 @@
   - Featured in national tech press (Key4biz) together with Engineering Group's Metaverse Lab.
   - Sustained 30+ concurrent users in shared virtual sessions and laid the foundation for subsequent peer-reviewed VR research.
 - **Skills Used**: Unity (AR/VR), C#, Distributed Systems, HCI / UX Usability.
+
+### 6.9 Dark Pattern Detection — Bachelor's Thesis (ML & NLP)
+- **Period**: `2022`
+- **Organization**: University of Salerno (BSc Computer Science Thesis)
+- **URL**: https://github.com/Everysimo/DarkPattern_Thesis
+- **Summary**: Bachelor's thesis (`110/110 with honours`) combining web scraping pipelines, NLP semantic feature extraction, and Machine Learning classifiers to detect Dark Patterns and analyze user behavior (clicks, dwell time, navigation patterns).
+
+### 6.10 Travelty (IUM) — Community-Based Travel & Accessibility App
+- **Period**: `2022`
+- **Organization**: University of Salerno (Human-Computer Interaction / IUM)
+- **Links**:
+  - GitHub: https://github.com/Everysimo/IUM-2022-travelty
+  - Figma Community (used by 1.3k+ users): https://www.figma.com/community/file/1228772501955251081/community-based-travel-app
+- **Summary**: Community-driven travel and city-guide application (Figma UI kit adopted by 1.3k+ users) where users share and verify local points of interest, transit tips, and accessibility details.
+- **Core Features**:
+  - **User-Generated City Guide**: Users share places of interest (restaurants, bars, shops, parks, museums) with location, contacts, descriptions, photos, and offered services.
+  - **Credibility & Quality Ratings**: Dual rating system combining upvote/downvote credibility ranking (surfacing the most trustworthy info and filtering fake/inappropriate reviews) with 1–5 star place ratings.
+  - **City Navigation**: Community tips on public transport (bus/train schedules) as well as driving and cycling routes.
+  - **Inclusive Accessibility**: Dedicated accessibility tags for users with reduced mobility/wheelchairs (ramps, elevators, accessible restrooms, and parking spaces).
