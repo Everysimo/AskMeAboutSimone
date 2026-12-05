@@ -3,8 +3,32 @@ import gsap from 'gsap';
 import { SplitText } from 'gsap/SplitText';
 import { useRef } from 'react';
 import { PROFILE } from '../content/profile';
-import { PROJECTS } from '../content/projects';
+import { PROJECTS, type Project } from '../content/projects';
 import { UI_COPY, type Locale } from '../i18n';
+
+const SCHOLAR_URL = 'https://scholar.google.com/citations?user=K4UmdX4AAAAJ&hl=it';
+
+const SKILL_ALIASES: Record<string, string[]> = {
+  'llms / gemini api': ['gemini'],
+  'computer vision (yolo)': ['yolo', 'computer vision'],
+  'unity (ar/vr)': ['unity'],
+  'hci / ux': ['hci', 'ux/ui'],
+  'socket.io / websocket': ['socket.io', 'websocket'],
+  'git / github': ['github'],
+  'whatsapp & telegram apis': ['whatsapp', 'telegram'],
+  'riverpod': ['riverpod'],
+};
+
+function getProjectsForSkill(skill: string): Project[] {
+  const key = skill.toLowerCase();
+  const tokens = SKILL_ALIASES[key] ?? [key];
+  return PROJECTS.filter((proj) =>
+    proj.tech.some((tech) => {
+      const t = tech.toLowerCase();
+      return tokens.some((tok) => t.includes(tok));
+    }),
+  );
+}
 
 export interface ProfilePageProps {
   lang: Locale;
@@ -140,7 +164,12 @@ export default function ProfilePage({ lang, onAsk }: ProfilePageProps) {
       </section>
 
       <section className="editorial-section reveal">
-        <h2 className="editorial-label">{t.projects.title}</h2>
+        <h2 className="editorial-label">
+          <a href="#/projects" className="editorial-label-link">
+            <span>{t.projects.title}</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        </h2>
         <div className="editorial-body">
           <ul className="profile-projects-list">
             {PROJECTS.slice(0, 5).map((proj) => (
@@ -188,6 +217,18 @@ export default function ProfilePage({ lang, onAsk }: ProfilePageProps) {
                     <li key={item}>{item}</li>
                   ))}
                 </ul>
+                {edu.projectId && (() => {
+                  const proj = PROJECTS.find((item) => item.id === edu.projectId);
+                  if (!proj) return null;
+                  return (
+                    <div className="exp-project-links">
+                      <a href={`#/projects/${proj.id}`} className="exp-project-pill">
+                        <span>{proj.title}</span>
+                        <span aria-hidden="true">→</span>
+                      </a>
+                    </div>
+                  );
+                })()}
               </div>
             ))}
           </div>
@@ -196,7 +237,15 @@ export default function ProfilePage({ lang, onAsk }: ProfilePageProps) {
 
       <section className="editorial-section reveal">
         <h2 className="editorial-label">
-          {t.profile.publications} & {t.profile.awards}
+          <a
+            href={SCHOLAR_URL}
+            target="_blank"
+            rel="noreferrer noopener"
+            className="editorial-label-link"
+          >
+            <span>{t.profile.publications}</span>
+            <span aria-hidden="true">↗</span>
+          </a>
         </h2>
         <div className="editorial-body">
           <ul className="pub-list">
@@ -214,11 +263,26 @@ export default function ProfilePage({ lang, onAsk }: ProfilePageProps) {
                 <span className="muted-meta">
                   {pub.venue}, {pub.year}
                 </span>
+                {pub.projectId && (() => {
+                  const proj = PROJECTS.find((item) => item.id === pub.projectId);
+                  if (!proj) return null;
+                  return (
+                    <a href={`#/projects/${proj.id}`} className="exp-project-pill pub-project-pill">
+                      <span>{proj.title}</span>
+                      <span aria-hidden="true">→</span>
+                    </a>
+                  );
+                })()}
               </li>
             ))}
           </ul>
+        </div>
+      </section>
 
-          <div className="awards-block">
+      <section className="editorial-section reveal">
+        <h2 className="editorial-label">{t.profile.awards}</h2>
+        <div className="editorial-body">
+          <div className="awards-block awards-block--standalone">
             {p.awards.map((award) => (
               <div key={award.title} className="entry-block">
                 <div className="timeline-meta">
@@ -249,11 +313,24 @@ export default function ProfilePage({ lang, onAsk }: ProfilePageProps) {
               <div key={group.label} className="skill-group">
                 <h3 className="skill-group__label">{group.label}</h3>
                 <div className="tag-row">
-                  {group.items.map((item) => (
-                    <span key={item} className="tag-pill">
-                      {item}
-                    </span>
-                  ))}
+                  {group.items.map((item) => {
+                    const matched = getProjectsForSkill(item);
+                    if (matched.length === 0) {
+                      return (
+                        <span key={item} className="tag-pill">
+                          {item}
+                        </span>
+                      );
+                    }
+                    return (
+                      <span key={item} className="tag-pill tag-pill--interactive" tabIndex={0}>
+                        <span>{item}</span>
+                        <span className="skill-pill-tooltip" role="tooltip">
+                          {matched.map((proj) => proj.title).join(' · ')}
+                        </span>
+                      </span>
+                    );
+                  })}
                 </div>
               </div>
             ))}

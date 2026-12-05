@@ -1,7 +1,10 @@
 # HapGree — Full-Stack Technical CV Summary
 
 ## Project Overview
-**HapGree** is a full-stack, cross-platform mobile ecosystem for personal carbon footprint tracking, sustainable habit gamification, and CO₂ emission offsetting—comprising a **Flutter / Dart** mobile client and a **TypeScript / Fastify** API-first backend.
+**HapGree** (https://www.hapgree.com/) is a full-stack, cross-platform mobile ecosystem for personal carbon footprint tracking, sustainable habit gamification, and CO₂ emission offsetting—comprising a **Flutter / Dart** mobile client and a **TypeScript / Fastify** API-first backend.
+
+- **Period & Role**: `2024 – 2026` · Product & Mobile Engineer Consultant
+- **Demo Video**: [Hapgree Demo Video](/media/projects/hapgree/Hapgree_Demo.mp4)
 
 ---
 

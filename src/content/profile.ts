@@ -23,6 +23,7 @@ export interface EducationItem {
   period: string;
   grade?: string;
   url?: string;
+  projectId?: string;
   highlights: string[];
 }
 
@@ -31,6 +32,7 @@ export interface PublicationItem {
   venue: string;
   year: string;
   url?: string;
+  projectId?: string;
 }
 
 export interface AwardItem {
@@ -75,15 +77,39 @@ export const PROFILE: Record<Locale, ProfileData> = {
       'Product & Forward Deployed Engineer e co-fondatore di Commigo SRL (SaaS B2B). Laurea magistrale in Informatica (110 e lode) con focus su Human-Computer Interaction e Applied AI: porto in produzione pipeline LLM/OCR e architetture full-stack TypeScript, React e Python partendo dalla discovery con il cliente.',
     experience: [
       {
+        company: 'MioCFO',
+        role: 'Co-Creator & Lead Developer',
+        period: 'Apr 2026 – Presente',
+        place: 'Italia',
+        url: 'https://www.miocfo.com/',
+        projectIds: ['miocfo'],
+        highlights: [
+          'Le PMI gestivano la cassa su fogli di calcolo frammentati; ho progettato MioCFO da zero con TypeScript, React 18, Tailwind CSS, Jotai, NestJS 11, Fastify, Prisma 7 e PostgreSQL, configurando code asincrone, recovery dei task su DB e advisory lock su PostgreSQL per parsare oltre 1.000 documenti finanziari.',
+          'Gli estratti conto PDF complessi mettevano in crisi le estrazioni LLM standard: ho costruito una pipeline multi-agente con LangGraph e Gemini, riconciliazione deterministica con Zod e tracing Langfuse, raggiungendo il 95% di accuratezza e affiancando una UX di rapid-review per le correzioni manuali.',
+          'Confrontandomi ogni settimana con 20 PMI in beta alla ricerca di visibilità su P&L, cash runway e KPI (DSO/DPO/EBITDA), ho trasformato i loro feedback in iterazioni end-to-end immediate sul frontend ad architettura MVVM.',
+        ],
+      },
+      {
         company: 'Commigo SRL',
-        role: 'Co-Founder & Forward Deployed Engineer',
-        period: 'Ago 2024 – Giu 2026',
+        role: 'Founder & Lead Architect',
+        period: 'Ago 2023 – Giu 2026',
         place: 'Fisciano (SA), Italia',
         url: 'https://www.commigo.it',
+        projectIds: ['metaclass-vr', 'mateditpro'],
         highlights: [
-          'Co-fondata la startup SaaS B2B per eventi dal vivo, guidando discovery e delivery su 10+ clienti enterprise (€30.000+ di ricavi).',
-          'Progettata l’infrastruttura WebSocket real-time su Node.js, React e Docker (99,9% uptime, 30+ utenti simultanei per sessione).',
-          'Analizzata la telemetria su 15+ eventi (500+ utenti attivi), lanciando un accesso guest zero-install che ha ridotto del 40% i tempi di onboarding.',
+          'MetaClass / LearningVerse e la piattaforma SaaS B2B WebSocket di Commigo nascevano per portare interazione multi-utente dal vivo su Meta Quest e web: ho ottenuto un contratto di licenza da €8.000 per un corso da 40 ore all’Università di Salerno (networking C#/Unity a bassa latenza su 100 oggetti 3D per 20 utenti VR) e scalato l’infrastruttura WebSocket su Node.js, React e Docker fino a 10+ clienti enterprise, €30.000+ di ricavi, 99,9% uptime, 500+ utenti e -40% tempi di onboarding.',
+          'Per la produzione di cataloghi arredo interattivi, i flussi statici rallentavano i clienti: ho guidato architettura e sviluppo di MatEditPro (€9.000), un editor web 3D costruito con React, Three.js e WebGL.',
+        ],
+      },
+      {
+        company: 'FitRats',
+        role: 'Co-Creator & Lead Developer',
+        period: 'Gen 2026 – Mag 2026',
+        place: 'Italia',
+        projectIds: ['fitrats'],
+        highlights: [
+          'I personal trainer gestivano schede e progressi su strumenti scollegati: ho realizzato FitRats da zero in Flutter (WebAssembly & Mobile) con Riverpod 3, Evolved MVVM, GoRouter RBAC e OpenAPI su backend Node.js e PostgreSQL in Docker, integrando 7 metodologie di allenamento e analisi del volume muscolare.',
+          'L’onboarding e la compilazione schede richiedevano troppo tempo; introducendo QR/magic-link, bozze offline ed export PDF e iterando con test diretti insieme a 10 personal trainer, ho snellito l’intero flusso fino alla produzione.',
         ],
       },
       {
@@ -91,6 +117,7 @@ export const PROFILE: Record<Locale, ProfileData> = {
         role: 'Product & Mobile Engineer Consultant',
         period: 'Nov 2024 – Feb 2026',
         place: 'Italia',
+        url: 'https://www.hapgree.com/',
         projectIds: ['hapgree'],
         highlights: [
           'Progettati oltre 100 flussi UI/UX web e mobile per rendere intuitivo il calcolo dell’impronta CO2.',
@@ -99,14 +126,27 @@ export const PROFILE: Record<Locale, ProfileData> = {
       },
       {
         company: 'Università di Salerno',
-        role: 'Research Assistant (AI & HCI)',
-        period: 'Lug 2023 – Nov 2025',
+        role: 'Research Associate (AI & HCI)',
+        period: 'Dic 2024 – Nov 2025',
         place: 'Fisciano (SA), Italia',
         url: 'https://www.unisa.it/',
-        projectIds: ['cardefender', 'botanic-ar'],
+        projectIds: ['cardefender', 'botanic-ar', 'muxi'],
         highlights: [
-          'Sviluppate pipeline automatiche di raccolta ed etichettatura dati con modelli di Computer Vision (-40% tempo di training).',
-          'Co-autore di oltre 10 pubblicazioni peer-reviewed su sistemi interattivi e HCI (conferenze internazionali A*, 2 premi Best Paper/Poster).',
+          'Nel laboratorio di ricerca servivano ambienti immersivi multi-utente affidabili: ho sviluppato piattaforme AR/VR cooperative—tra cui BotanicAR su Meta Quest 3 e simulazioni di sicurezza industriale in Unity e C#—co-autorando 5 paper peer-reviewed pubblicati a conferenze internazionali IEEE e ACM.',
+          'Sviluppando 5 diversi prototipi AR/VR collaborativi emergevano duplicazioni e dataset disomogenei: ho standardizzato architetture modulari in C# e pipeline automatiche di etichettatura Computer Vision, riducendo del 40% i tempi di training.',
+          'Durante studi utente e valutazioni di usabilità sull’interazione sociale in VR, i risultati accademici (GPA 4/4) mi hanno portato a ottenere una borsa di ricerca al Marte Media Lab durante la Magistrale.',
+        ],
+      },
+      {
+        company: 'University of Glasgow (HCI Lab)',
+        role: 'Research Traineeship (Mixed Reality & HCI)',
+        period: 'Mar 2024 – Lug 2024',
+        place: 'Glasgow, Regno Unito',
+        url: 'https://www.gla.ac.uk/',
+        projectIds: ['cardefender'],
+        highlights: [
+          'Vincitore di una borsa competitiva Erasmus+ sotto la supervisione del Prof. Stephen Brewster, ho avviato una ricerca sull’interazione dei passeggeri in auto sfociata in un paper peer-reviewed a IEEE ISMAR (Best Poster Award a IEEE ISMAR 2025).',
+          'In veicoli in movimento accelerazioni e curve causavano drift e cinetosi: ho sviluppato cARdefender in Unity, C#, ZED 2 Stereo SDK e algoritmi C++ di spatial mapping, validando il tracking spaziale in 20 sessioni reali di guida.',
         ],
       },
       {
@@ -126,17 +166,9 @@ export const PROFILE: Record<Locale, ProfileData> = {
         period: 'Ott 2022 – Set 2024',
         grade: '110/110 e lode',
         url: 'https://www.unisa.it/',
+        projectId: 'cardefender',
         highlights: [
-          'Tesi su sviluppo e valutazione UX di applicazioni AI e Mixed Reality; focus su Agile/Scrum, Usabilità e Sistemi Distribuiti.',
-        ],
-      },
-      {
-        school: 'University of Glasgow (HCI Lab)',
-        degree: 'Tirocinio di ricerca / Scambio internazionale',
-        period: 'Mar 2024 – Lug 2024',
-        url: 'https://www.gla.ac.uk/',
-        highlights: [
-          'Avviato il progetto in-vehicle Mixed Reality cARdefender con il Prof. Stephen Brewster (Best Poster a IEEE ISMAR 2025).',
+          'Tesi su sviluppo e valutazione UX di applicazioni AI e Mixed Reality; borsa di ricerca al Marte Media Lab (GPA 4/4) con focus su Agile/Scrum, Usabilità e Sistemi Distribuiti.',
         ],
       },
       {
@@ -145,6 +177,7 @@ export const PROFILE: Record<Locale, ProfileData> = {
         period: 'Set 2019 – Set 2022',
         grade: '110/110 e lode',
         url: 'https://www.unisa.it/',
+        projectId: 'darkpattern-thesis',
         highlights: [
           'Tesi sul rilevamento di Dark Pattern tramite web scraping, NLP per estrazione semantica e classificatori ML sul comportamento utente.',
         ],
@@ -156,19 +189,21 @@ export const PROFILE: Record<Locale, ProfileData> = {
         venue: 'IEEE ISMAR',
         year: '2025',
         url: 'https://ieeexplore.ieee.org/abstract/document/11236242',
+        projectId: 'cardefender',
       },
       {
         title: 'BotanicAR',
         venue: 'IEEE VR',
         year: '2024',
         url: 'https://ieeexplore.ieee.org/abstract/document/10536455',
+        projectId: 'botanic-ar',
       },
       { title: 'HCAI Frameworks in Mixed Reality', venue: 'IEEE MetroXRAINE', year: '2024' },
       { title: 'Presence Measures in VR', venue: 'IEEE MetroXRAINE', year: '2024' },
       { title: 'Multimodal Conversational Interface for CSCW', venue: 'ECSCW', year: '2024' },
       { title: 'Contextualized Experiential Language Learning', venue: 'CHItaly', year: '2023' },
       { title: 'Collaborative VR Safety Training', venue: 'AIxLS / CEUR-WS', year: '2023' },
-      { title: 'MetaCUX: Collaboration in the Metaverse', venue: 'IFIP INTERACT', year: '2023' },
+      { title: 'MetaCUX: Collaboration in the Metaverse', venue: 'IFIP INTERACT', year: '2023', projectId: 'muxi' },
     ],
     awards: [
       {
@@ -191,15 +226,19 @@ export const PROFILE: Record<Locale, ProfileData> = {
     skills: [
       {
         label: 'AI & Data Pipelines',
-        items: ['Python', 'LLMs', 'AI Agents', 'Computer Vision (YOLO)', 'NLP', 'OCR', 'Web Scraping'],
+        items: ['Python', 'LLMs / Gemini API', 'LangGraph', 'Langfuse', 'Ollama', 'AI Agents', 'Computer Vision (YOLO)', 'NLP', 'OCR', 'Web Scraping'],
       },
       {
-        label: 'Full-Stack & Mobile',
-        items: ['TypeScript', 'React', 'Node.js', 'Express', 'Flutter', 'C#', 'Unity (AR/VR)', 'Distributed Systems', 'HCI / UX'],
+        label: 'Frontend & Mobile',
+        items: ['TypeScript', 'React', 'Flutter', 'Dart', 'Riverpod', 'Jotai', 'Zustand', 'Tailwind CSS', 'Figma', 'Unity (AR/VR)', 'C#', 'HCI / UX'],
       },
       {
-        label: 'DevOps & Delivery',
-        items: ['Docker', 'SQL', 'REST APIs', 'Puppeteer', 'Git / GitHub', 'CI/CD', 'B2B Solutions Delivery'],
+        label: 'Backend & Database',
+        items: ['Node.js', 'NestJS', 'Fastify', 'Flask', 'Express', 'PostgreSQL', 'MySQL', 'SQLite', 'Prisma', 'Socket.IO / WebSocket', 'OpenAPI', 'Firebase'],
+      },
+      {
+        label: 'DevOps, Integrazioni & Delivery',
+        items: ['Docker', 'Puppeteer', 'GitHub Actions', 'CI/CD', 'Git / GitHub', 'Agile / Scrum', 'Jira', 'WhatsApp & Telegram APIs'],
       },
     ],
     languages: [
@@ -235,15 +274,39 @@ export const PROFILE: Record<Locale, ProfileData> = {
       'Product & Forward Deployed Engineer and B2B SaaS Co-Founder (Commigo SRL). MSc in Computer Science (110/110 with honours) specialized in HCI and Applied AI, bridging client-facing technical discovery with production LLM/OCR pipelines and full-stack TypeScript, React, and Python systems.',
     experience: [
       {
+        company: 'MioCFO',
+        role: 'Co-Creator & Lead Developer',
+        period: 'Apr 2026 – Present',
+        place: 'Italy',
+        url: 'https://www.miocfo.com/',
+        projectIds: ['miocfo'],
+        highlights: [
+          'SMEs were managing cash flow across fragmented spreadsheets, so I engineered MioCFO from zero to one with TypeScript, React 18, Tailwind CSS, Jotai, NestJS 11, Fastify, Prisma 7, and PostgreSQL—using async background queues, DB-backed task recovery, and PostgreSQL advisory locks to parse 1,000+ financial documents.',
+          'Complex PDF bank statements frequently broke naive LLM extraction; I built a multi-agent LangGraph and Gemini pipeline with Zod deterministic reconciliation and Langfuse evals, reaching 95% categorization accuracy while adding a rapid-review UX fallback for frictionless manual fixes.',
+          'Working weekly with 20 active SME beta users who needed real-time P&L, cash runway, and DSO/DPO/EBITDA visibility, I translated their feedback into immediate end-to-end iterations on our MVVM frontend architecture.',
+        ],
+      },
+      {
         company: 'Commigo SRL',
-        role: 'Co-Founder & Forward Deployed Engineer',
-        period: 'Aug 2024 – Jun 2026',
+        role: 'Founder & Lead Architect',
+        period: 'Aug 2023 – Jun 2026',
         place: 'Fisciano (SA), Italy',
         url: 'https://www.commigo.it',
+        projectIds: ['metaclass-vr', 'mateditpro'],
         highlights: [
-          'Co-founded the B2B event-tech SaaS startup and led product discovery across 10+ enterprise clients (€30,000+ commercial revenue).',
-          'Architected real-time WebSocket infrastructure on Node.js, React, and Docker sustaining 99.9% uptime with 30+ concurrent users per session.',
-          'Analyzed telemetry across 15+ live events (500+ active users) and shipped a zero-install guest join flow cutting onboarding time by 40%.',
+          'MetaClass / LearningVerse and Commigo’s real-time WebSocket SaaS were built to bring live multi-user interaction to Meta Quest and web: I secured an €8,000 licensing contract for a 40-hour course at the University of Salerno (low-latency C#/Unity networking syncing 100 interactable 3D objects for 20 concurrent VR users) and scaled the Node.js, React, and Docker WebSocket platform to 10+ enterprise clients, €30,000+ revenue, 99.9% uptime, 500+ users, and 40% faster onboarding.',
+          'Static catalog workflows were slowing down furniture clients; I led architecture and full-stack development of MatEditPro (€9,000), a web 3D editor built with React, Three.js, and WebGL for interactive furniture catalog production.',
+        ],
+      },
+      {
+        company: 'FitRats',
+        role: 'Co-Creator & Lead Developer',
+        period: 'Jan 2026 – May 2026',
+        place: 'Italy',
+        projectIds: ['fitrats'],
+        highlights: [
+          'Personal trainers were juggling disconnected tools for programming and client tracking, so I built FitRats from scratch in Flutter (WebAssembly & Mobile) with Riverpod 3, Evolved MVVM, GoRouter RBAC, and OpenAPI on a Dockerized Node.js and PostgreSQL backend—supporting 7 training block methodologies and weighted muscle-volume analytics.',
+          'Client onboarding and plan authoring had too much friction; I shipped QR/magic-link access, offline draft persistence, and PDF export, iterating continuously through hands-on testing calls with 10 personal trainers from concept to production.',
         ],
       },
       {
@@ -251,6 +314,7 @@ export const PROFILE: Record<Locale, ProfileData> = {
         role: 'Product & Mobile Engineer Consultant',
         period: 'Nov 2024 – Feb 2026',
         place: 'Italy',
+        url: 'https://www.hapgree.com/',
         projectIds: ['hapgree'],
         highlights: [
           'Engineered 100+ web and mobile UI/UX workflows turning regulatory carbon accounting into clear user journeys.',
@@ -259,14 +323,27 @@ export const PROFILE: Record<Locale, ProfileData> = {
       },
       {
         company: 'University of Salerno',
-        role: 'Research Assistant (AI & HCI)',
-        period: 'Jul 2023 – Nov 2025',
+        role: 'Research Associate (AI & HCI)',
+        period: 'Dec 2024 – Nov 2025',
         place: 'Fisciano (SA), Italy',
         url: 'https://www.unisa.it/',
-        projectIds: ['cardefender', 'botanic-ar'],
+        projectIds: ['cardefender', 'botanic-ar', 'muxi'],
         highlights: [
-          'Built automated computer-vision data collection and labeling pipelines accelerating model training cycles by 40%.',
-          'Co-authored 10+ peer-reviewed HCI publications presented at A* international conferences (2 Best Paper/Poster awards).',
+          'Our research group needed reliable multi-user spatial environments, so I engineered cooperative AR/VR platforms—including BotanicAR on Meta Quest 3 and Unity/C# industrial safety simulations—coauthoring 5 peer-reviewed papers published at international IEEE and ACM conferences.',
+          'Building 5 collaborative AR/VR prototypes revealed duplicated code and inconsistent datasets; I introduced modular C# component architectures and automated computer-vision data pipelines, cutting model training time by 40%.',
+          'While running HCI user studies and usability evaluations on social interaction in VR, my academic standing (4/4 GPA) earned a research scholarship at Marte Media Lab during my Master’s studies.',
+        ],
+      },
+      {
+        company: 'University of Glasgow (HCI Lab)',
+        role: 'Research Traineeship (Mixed Reality & HCI)',
+        period: 'Mar 2024 – Jul 2024',
+        place: 'Glasgow, UK',
+        url: 'https://www.gla.ac.uk/',
+        projectIds: ['cardefender'],
+        highlights: [
+          'After winning a competitive Erasmus+ research traineeship grant under Prof. Stephen Brewster, I investigated in-vehicle passenger interaction and published a peer-reviewed paper at IEEE ISMAR (Best Poster Award at IEEE ISMAR 2025).',
+          'Inside moving vehicles, acceleration and turns caused severe tracking drift and motion sickness; I built cARdefender using Unity, C#, ZED 2 Stereo SDK, and C++ spatial mapping algorithms, validating in-car spatial tracking across 20 real-world driving test sessions.',
         ],
       },
       {
@@ -286,17 +363,9 @@ export const PROFILE: Record<Locale, ProfileData> = {
         period: 'Oct 2022 – Sep 2024',
         grade: '110/110 with honours',
         url: 'https://www.unisa.it/',
+        projectId: 'cardefender',
         highlights: [
-          'Thesis on AI & Mixed Reality UX evaluation; core focus on Agile/Scrum, usability engineering, and distributed systems.',
-        ],
-      },
-      {
-        school: 'University of Glasgow (HCI Lab)',
-        degree: 'Research Traineeship / Exchange',
-        period: 'Mar 2024 – Jul 2024',
-        url: 'https://www.gla.ac.uk/',
-        highlights: [
-          'Initiated the in-vehicle Mixed Reality system cARdefender with Prof. Stephen Brewster (Best Poster at IEEE ISMAR 2025).',
+          'Thesis on AI & Mixed Reality UX evaluation; Marte Media Lab research scholarship (4/4 GPA) with core focus on Agile/Scrum, usability engineering, and distributed systems.',
         ],
       },
       {
@@ -305,6 +374,7 @@ export const PROFILE: Record<Locale, ProfileData> = {
         period: 'Sep 2019 – Sep 2022',
         grade: '110/110 with honours',
         url: 'https://www.unisa.it/',
+        projectId: 'darkpattern-thesis',
         highlights: [
           'Thesis combining web scraping, NLP semantic extraction, and ML classifiers to detect Dark Patterns in user behavior.',
         ],
@@ -316,19 +386,21 @@ export const PROFILE: Record<Locale, ProfileData> = {
         venue: 'IEEE ISMAR',
         year: '2025',
         url: 'https://ieeexplore.ieee.org/abstract/document/11236242',
+        projectId: 'cardefender',
       },
       {
         title: 'BotanicAR',
         venue: 'IEEE VR',
         year: '2024',
         url: 'https://ieeexplore.ieee.org/abstract/document/10536455',
+        projectId: 'botanic-ar',
       },
       { title: 'HCAI Frameworks in Mixed Reality', venue: 'IEEE MetroXRAINE', year: '2024' },
       { title: 'Presence Measures in VR', venue: 'IEEE MetroXRAINE', year: '2024' },
       { title: 'Multimodal Conversational Interface for CSCW', venue: 'ECSCW', year: '2024' },
       { title: 'Contextualized Experiential Language Learning', venue: 'CHItaly', year: '2023' },
       { title: 'Collaborative VR Safety Training', venue: 'AIxLS / CEUR-WS', year: '2023' },
-      { title: 'MetaCUX: Collaboration in the Metaverse', venue: 'IFIP INTERACT', year: '2023' },
+      { title: 'MetaCUX: Collaboration in the Metaverse', venue: 'IFIP INTERACT', year: '2023', projectId: 'muxi' },
     ],
     awards: [
       {
@@ -351,15 +423,19 @@ export const PROFILE: Record<Locale, ProfileData> = {
     skills: [
       {
         label: 'AI & Data Pipelines',
-        items: ['Python', 'LLMs', 'AI Agents', 'Computer Vision (YOLO)', 'NLP', 'OCR', 'Web Scraping'],
+        items: ['Python', 'LLMs / Gemini API', 'LangGraph', 'Langfuse', 'Ollama', 'AI Agents', 'Computer Vision (YOLO)', 'NLP', 'OCR', 'Web Scraping'],
       },
       {
-        label: 'Full-Stack & Mobile',
-        items: ['TypeScript', 'React', 'Node.js', 'Express', 'Flutter', 'C#', 'Unity (AR/VR)', 'Distributed Systems', 'HCI / UX'],
+        label: 'Frontend & Mobile',
+        items: ['TypeScript', 'React', 'Flutter', 'Dart', 'Riverpod', 'Jotai', 'Zustand', 'Tailwind CSS', 'Figma', 'Unity (AR/VR)', 'C#', 'HCI / UX'],
       },
       {
-        label: 'DevOps & Delivery',
-        items: ['Docker', 'SQL', 'REST APIs', 'Puppeteer', 'Git / GitHub', 'CI/CD', 'B2B Solutions Delivery'],
+        label: 'Backend & Databases',
+        items: ['Node.js', 'NestJS', 'Fastify', 'Flask', 'Express', 'PostgreSQL', 'MySQL', 'SQLite', 'Prisma', 'Socket.IO / WebSocket', 'OpenAPI', 'Firebase'],
+      },
+      {
+        label: 'DevOps, Integrations & Delivery',
+        items: ['Docker', 'Puppeteer', 'GitHub Actions', 'CI/CD', 'Git / GitHub', 'Agile / Scrum', 'Jira', 'WhatsApp & Telegram APIs'],
       },
     ],
     languages: [

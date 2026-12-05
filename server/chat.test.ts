@@ -28,6 +28,8 @@ import {
   normalizeMarkdownForKnowledge,
   resetKnowledgeCache,
 } from './knowledge.js';
+import { PROJECTS } from '../src/content/projects.js';
+import { UI_COPY } from '../src/i18n.js';
 import {
   classifyRepoUrl,
   classifyVideoUrl,
@@ -491,27 +493,53 @@ test('loadKnowledgeBase loads nested projects recursively and normalizes raw Mar
   }
 });
 
-test('workspace knowledge base loads all 4 real docs without placeholders and every /media image exists in public/', async () => {
+test('workspace knowledge base loads all docs without placeholders and every /media asset exists in public/', async () => {
   resetKnowledgeCache();
   const content = await loadKnowledgeBase();
 
-  assert.match(content, /--- DOCUMENTO: 01-profile-experience-education\.md ---/);
-  assert.match(content, /--- DOCUMENTO: 02-projects-case-studies\.md ---/);
-  assert.match(content, /--- DOCUMENTO: projects\/fitrats\.md ---/);
-  assert.match(content, /--- DOCUMENTO: projects\/groomingpro\.md ---/);
-  assert.match(content, /--- DOCUMENTO: projects\/hapgree\.md ---/);
-  assert.match(content, /--- DOCUMENTO: projects\/miocfo\.md ---/);
+  for (const docPath of [
+    '01-profile-experience-education.md',
+    '02-projects-case-studies.md',
+    'projects/3d-hotel-scan.md',
+    'projects/fitrats.md',
+    'projects/groomingpro.md',
+    'projects/hapgree.md',
+    'projects/mateditpro.md',
+    'projects/miocfo.md',
+  ]) {
+    assert.match(content, new RegExp(`--- DOCUMENTO: ${docPath.replace('.', '\\.')} ---`));
+  }
   assert.doesNotMatch(content, /esempio/i);
   assert.doesNotMatch(content, /```/);
 
-  const mediaUrls = [...content.matchAll(/!\[[^\]]*\]\((\/media\/[^)\s]+)\)/g)].map((m) => m[1]);
-  assert.equal(mediaUrls.length, 50);
+  const kbMediaUrls = new Set([
+    ...[...content.matchAll(/!\[[^\]]*\]\((\/media\/[^)\s]+)\)/g)].map((m) => m[1]),
+    ...[...content.matchAll(/\[[^\]]+\]\((\/media\/[^)\s]+\.mp4)\)/gi)].map((m) => m[1]),
+  ]);
+  assert.ok(kbMediaUrls.size >= 50);
+
+  const frontendMediaUrls = new Set<string>();
+  for (const project of PROJECTS) {
+    for (const img of project.images ?? []) {
+      if (img.src.startsWith('/media/')) frontendMediaUrls.add(img.src);
+    }
+    for (const vid of project.videos ?? []) {
+      if (vid.url.startsWith('/media/')) frontendMediaUrls.add(vid.url);
+    }
+  }
+  for (const locale of ['en', 'it'] as const) {
+    for (const step of UI_COPY[locale].home.storySteps) {
+      if ('image' in step && typeof step.image === 'string' && step.image.startsWith('/media/')) {
+        frontendMediaUrls.add(step.image);
+      }
+    }
+  }
 
   const publicDir = path.resolve(process.cwd(), 'public');
-  for (const mediaUrl of mediaUrls) {
+  for (const mediaUrl of new Set([...kbMediaUrls, ...frontendMediaUrls])) {
     const filePath = path.join(publicDir, ...mediaUrl.slice(1).split('/'));
-    assert.equal(existsSync(filePath), true, `Missing image file for ${mediaUrl}`);
-    assert.ok(statSync(filePath).size > 0, `Empty image file for ${mediaUrl}`);
+    assert.equal(existsSync(filePath), true, `Missing media file for ${mediaUrl}`);
+    assert.ok(statSync(filePath).size > 0, `Empty media file for ${mediaUrl}`);
   }
   resetKnowledgeCache();
 });
@@ -779,4 +807,49 @@ test('jdUrlExtractor blocks SSRF/LinkedIn, parses JobPosting JSON-LD, and handle
   assert.equal(blockedLi.status, 400);
   assert.ok('error' in blockedLi.json);
   assert.match(blockedLi.json.error, /LinkedIn/);
+});
+
+test('buildSystemInstruction includes playful ironic rule for reasons NOT to hire Simone', async () => {
+  resetRateLimits();
+
+  const instruction = buildSystemInstruction('Simone KB', false, 'it');
+  assert.match(instruction, /Reasons NOT to Hire Simone/);
+  assert.match(instruction, /Sei serio\? Devi assumerlo e basta!/);
+
+  let capturedPrompt = '';
+  const res = await handleChatRequest({
+    body: {
+      lang: 'it',
+      messages: [{ role: 'user', content: '3 Buoni motivi per NON assumere Simone' }],
+    },
+    clientIp: '10.0.0.190',
+    env: { GEMINI_API_KEY: 'real-looking-key' },
+    generateReply: async ({ systemInstruction }) => {
+      capturedPrompt = systemInstruction;
+      return 'Sei serio? Devi assumerlo e basta!\nFOLLOWUPS: Parliamo del JD Fit?';
+    },
+  });
+
+  assert.equal(res.status, 200);
+  assert.ok('reply' in res.json);
+  assert.match(capturedPrompt, /Reasons NOT to Hire Simone/);
+  assert.match(res.json.reply, /Sei serio\?/);
+});
+
+test('detects job URL pasted with chat text in chat mode (rizm.de not a known ATS host)', () => {
+  const url = detectJobUrlCandidate('Ciao, guarda questo annuncio: https://rizm.de/en/careers/forward-deployed-ai-energy-engineer', 'chat');
+  assert.equal(url, 'https://rizm.de/en/careers/forward-deployed-ai-energy-engineer');
+});
+
+test('reply language follows the message language, not the client lang preference', async () => {
+  resetRateLimits();
+  let capturedPrompt = '';
+  const res = await handleChatRequest({
+    body: { lang: 'it', messages: [{ role: 'user', content: 'Why should I hire him?' }] },
+    clientIp: '10.0.0.200',
+    env: { GEMINI_API_KEY: 'real-looking-key' },
+    generateReply: async ({ systemInstruction }) => { capturedPrompt = systemInstruction; return 'Sure.'; },
+  });
+  assert.equal(res.status, 200);
+  assert.match(capturedPrompt, /The default language is English/);
 });

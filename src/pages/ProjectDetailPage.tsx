@@ -3,7 +3,7 @@ import gsap from 'gsap';
 import { SplitText } from 'gsap/SplitText';
 import { useRef } from 'react';
 import type { Project } from '../content/projects';
-import { ChatImage, VideoCard } from '../formatMessage';
+import { ChatImage, ImageCarousel, VideoCard, type CarouselItem } from '../formatMessage';
 import { UI_COPY, type Locale } from '../i18n';
 import { classifyVideoUrl } from '../mediaParser';
 
@@ -77,6 +77,15 @@ export default function ProjectDetailPage({ project, lang, onAsk }: ProjectDetai
     }
   }
 
+  const sliderItems: CarouselItem[] = [
+    ...videoItems,
+    ...(project.images ?? []).map((img) => ({
+      kind: 'image' as const,
+      src: img.src,
+      alt: img.alt[lang],
+    })),
+  ];
+
   return (
     <article ref={pageRef} className="editorial-page project-detail-page">
       <div className="detail-top-bar reveal">
@@ -132,6 +141,20 @@ export default function ProjectDetailPage({ project, lang, onAsk }: ProjectDetai
         </div>
       </header>
 
+      {sliderItems.length > 0 && (
+        <section className="detail-slider-section reveal" aria-label={t.media.carouselAria}>
+          {sliderItems.length === 1 ? (
+            sliderItems[0].kind === 'video' ? (
+              <VideoCard item={sliderItems[0]} lang={lang} expandOnClick autoplayPreview />
+            ) : (
+              <ChatImage item={sliderItems[0]} lang={lang} />
+            )
+          ) : (
+            <ImageCarousel items={sliderItems} lang={lang} autoplayVideos />
+          )}
+        </section>
+      )}
+
       <section className="editorial-section reveal">
         <h2 className="editorial-label">{t.projects.whatIDid}</h2>
         <div className="editorial-body">
@@ -143,19 +166,8 @@ export default function ProjectDetailPage({ project, lang, onAsk }: ProjectDetai
         </div>
       </section>
 
-      {videoItems.length > 0 && (
-        <section className="editorial-section reveal">
-          <h2 className="editorial-label">Demo</h2>
-          <div className="editorial-body detail-videos">
-            {videoItems.map((vid) => (
-              <VideoCard key={vid.url} item={vid} lang={lang} expandOnClick />
-            ))}
-          </div>
-        </section>
-      )}
-
       {project.images && project.images.length > 0 && (
-        <section className="detail-showcase">
+        <section id="feature-walkthrough" className="detail-showcase">
           <h2 className="detail-showcase__heading reveal">{t.projects.featureWalkthrough}</h2>
           <div className="feature-showcase-list">
             {project.images.map((img, idx) => (
@@ -174,6 +186,27 @@ export default function ProjectDetailPage({ project, lang, onAsk }: ProjectDetai
             ))}
           </div>
         </section>
+      )}
+
+      {project.images && project.images.length > 0 && (
+        <button
+          type="button"
+          className="detail-how-it-works-fab"
+          onClick={() => {
+            document.getElementById('feature-walkthrough')?.scrollIntoView({ behavior: 'smooth' });
+          }}
+        >
+          <span>{lang === 'it' ? 'Come funziona' : 'How it works'}</span>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path
+              d="M12 5v14m0 0l-6-6m6 6l6-6"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </button>
       )}
     </article>
   );

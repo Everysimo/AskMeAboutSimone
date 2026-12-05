@@ -41,6 +41,11 @@ export interface ChatPanelProps {
   onExpand: () => void;
   attachedProject: Project | null;
   onClearProject: () => void;
+  recruiterOpen: boolean;
+  nudgeDismissed: boolean;
+  onOpenRecruiter: () => void;
+  onCloseRecruiter: () => void;
+  onDismissNudge: () => void;
 }
 
 const NORMAL_MAX_CHARS = 600;
@@ -128,6 +133,11 @@ export default function ChatPanel({
   onExpand,
   attachedProject,
   onClearProject,
+  recruiterOpen,
+  nudgeDismissed,
+  onOpenRecruiter,
+  onCloseRecruiter,
+  onDismissNudge,
 }: ChatPanelProps) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
@@ -145,6 +155,7 @@ export default function ChatPanel({
 
   const shellRef = useRef<HTMLElement>(null);
   const streamRef = useRef<HTMLDivElement>(null);
+  const recruiterRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const sendBtnRef = useRef<HTMLButtonElement>(null);
   const pdfInputRef = useRef<HTMLInputElement>(null);
@@ -254,6 +265,32 @@ export default function ChatPanel({
     { dependencies: [messages.length], scope: shellRef },
   );
 
+  useGSAP(
+    () => {
+      if (!recruiterOpen || !recruiterRef.current) return;
+      const mm = gsap.matchMedia();
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+        tl.fromTo(
+          recruiterRef.current,
+          { autoAlpha: 0, y: 12, scale: 0.97 },
+          { autoAlpha: 1, y: 0, scale: 1, duration: 0.28, clearProps: 'transform,opacity,visibility' },
+        ).from(
+          recruiterRef.current!.querySelectorAll('.recruiter-card'),
+          {
+            autoAlpha: 0,
+            y: 8,
+            stagger: 0.05,
+            duration: 0.22,
+            clearProps: 'transform,opacity,visibility',
+          },
+          '-=0.14',
+        );
+      });
+    },
+    { dependencies: [recruiterOpen], scope: shellRef },
+  );
+
   const { contextSafe } = useGSAP({ scope: shellRef });
   const pulseSendButton = contextSafe(() => {
     if (!sendBtnRef.current) return;
@@ -305,16 +342,16 @@ export default function ChatPanel({
 
     const nextHistory: Message[] = appendUserMessage
       ? [
-          ...messages,
-          {
-            id: userMsgId,
-            role: 'user',
-            content: text || pdfPayload!.fileName,
-            isJdFit: activeMode === 'jd_fit',
-            pdfName: pdfPayload?.fileName,
-            project: activeProject?.title,
-          },
-        ]
+        ...messages,
+        {
+          id: userMsgId,
+          role: 'user',
+          content: text || pdfPayload!.fileName,
+          isJdFit: activeMode === 'jd_fit',
+          pdfName: pdfPayload?.fileName,
+          project: activeProject?.title,
+        },
+      ]
       : messages;
 
     if (appendUserMessage) {
@@ -364,10 +401,10 @@ export default function ChatPanel({
       setMessages((prev) => {
         const updated = data.extractedText
           ? prev.map((m) =>
-              m.id === userMsgId
-                ? { ...m, content: data.extractedText!, isJdFit: true }
-                : m,
-            )
+            m.id === userMsgId
+              ? { ...m, content: data.extractedText!, isJdFit: true }
+              : m,
+          )
           : prev;
         return [
           ...updated,
@@ -503,7 +540,7 @@ export default function ChatPanel({
 
         <header className="chat-header">
           <div className="identity">
-            <span className="status-dot" aria-hidden="true" />
+            <img src="/media/Logos/LogoSimoneSpera.svg" alt="" className="brand-logo" aria-hidden="true" />
             <div className="identity-meta">
               {isDock ? (
                 <h2 className="identity-title">{t.dock.title}</h2>
@@ -714,6 +751,88 @@ export default function ChatPanel({
           )}
         </div>
 
+        {recruiterOpen && (
+          <section
+            ref={recruiterRef}
+            className="recruiter-toolkit"
+            aria-label={t.recruiter.menuTitle}
+          >
+            <div className="recruiter-toolkit__head">
+              <div>
+                <h3 className="recruiter-toolkit__title">{t.recruiter.menuTitle}</h3>
+                <p className="recruiter-toolkit__sub">{t.recruiter.menuSubtitle}</p>
+              </div>
+              <button
+                type="button"
+                className="recruiter-toolkit__close"
+                onClick={onCloseRecruiter}
+                aria-label={t.recruiter.menuClose}
+                title={t.recruiter.menuClose}
+              >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path
+                    d="M18 6L6 18M6 6l12 12"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              </button>
+            </div>
+
+            <div className="recruiter-toolkit__grid">
+              <button
+                type="button"
+                className="recruiter-card recruiter-card--jd"
+                onClick={() => {
+                  onCloseRecruiter();
+                  activateJdMode();
+                }}
+              >
+                <div className="recruiter-card__top">
+                  <span className="recruiter-card__title">{t.recruiter.jdTitle}</span>
+                  <span className="recruiter-card__badge">{t.recruiter.jdAction} →</span>
+                </div>
+                <p className="recruiter-card__desc">{t.recruiter.jdDescription}</p>
+              </button>
+
+              <button
+                type="button"
+                className="recruiter-card"
+                disabled={loading}
+                onClick={() => {
+                  onCloseRecruiter();
+                  void submitPrompt(t.recruiter.hirePrompt, true, 'chat');
+                }}
+              >
+                <div className="recruiter-card__top">
+                  <span className="recruiter-card__title">{t.recruiter.hireTitle}</span>
+                  <span className="recruiter-card__arrow" aria-hidden="true">
+                    →
+                  </span>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                className="recruiter-card recruiter-card--playful"
+                disabled={loading}
+                onClick={() => {
+                  onCloseRecruiter();
+                  void submitPrompt(t.recruiter.noHirePrompt, true, 'chat');
+                }}
+              >
+                <div className="recruiter-card__top">
+                  <span className="recruiter-card__title">{t.recruiter.noHireTitle}</span>
+                  <span className="recruiter-card__arrow" aria-hidden="true">
+                    →
+                  </span>
+                </div>
+              </button>
+            </div>
+          </section>
+        )}
+
         <form
           className="composer-wrap"
           onSubmit={(e) => {
@@ -721,6 +840,33 @@ export default function ChatPanel({
             void submitPrompt(input);
           }}
         >
+          {!recruiterOpen && !nudgeDismissed && !jdMode && !attachedProject && (
+            <div className="recruiter-box" role="region" aria-label={t.recruiter.nudgeLabel}>
+              <button type="button" className="recruiter-box__trigger" onClick={onOpenRecruiter}>
+                <span className="recruiter-nudge__pulse" aria-hidden="true" />
+                <span className="recruiter-box__label">{t.recruiter.nudgeLabel}</span>
+                <span className="recruiter-box__arrow" aria-hidden="true">
+                  →
+                </span>
+              </button>
+              <button
+                type="button"
+                className="recruiter-box__close"
+                onClick={onDismissNudge}
+                aria-label={t.recruiter.nudgeDismiss}
+                title={t.recruiter.nudgeDismiss}
+              >
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path
+                    d="M18 6L6 18M6 6l12 12"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              </button>
+            </div>
+          )}
           {jdMode && (
             <div className="jd-banner">
               <span className="jd-banner__text">{t.jdActiveHint}</span>

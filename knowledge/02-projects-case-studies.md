@@ -1,6 +1,6 @@
 ## 6. Projects & Technical Case Studies (STAR Deep-Dives)
 
-> **Additional Full-Product Deep-Dives with Screenshots**: Simone's project portfolio in this Knowledge Base also includes dedicated deep-dive documents with UI screenshots for **FitRats** (`projects/fitrats.md`) and **GroomingPro** (`projects/groomingpro.md`).
+> **Additional Full-Product Deep-Dives with Screenshots & Videos**: Simone's project portfolio in this Knowledge Base also includes dedicated project documents for **MioCFO** (`projects/miocfo.md`), **FitRats** (`projects/fitrats.md`), **GroomingPro** (`projects/groomingpro.md`), **Hapgree** (`projects/hapgree.md`), **MatEditPro** (`projects/mateditpro.md`), and **3D Hotel Scan** (`projects/3d-hotel-scan.md`).
 
 ### 6.1 Job Finder AI — End-to-End Job Search & Application Automation Platform
 - **Period**: `2026-10-01` – `2026-12-01`
@@ -23,22 +23,23 @@
 - **Skills Used**: TypeScript, Node.js, React, Docker, SQL, REST API, LLM, AI Agents, Express, Vite, Puppeteer, Web Scraping.
 
 ### 6.2 MioCFO — AI-Powered Financial Intelligence & Cash-Flow Management Platform
-- **Period**: `2026-04-01` – `2026-07-02`
-- **Role**: Architect & Product Engineer
+- **Period**: `2026-04-01` – `Present`
+- **Role**: Co-Creator & Lead Developer
 - **URL**: https://www.miocfo.com/
-- **Summary**: Architected an AI financial analytics platform for SMEs and accountants, integrating banking feeds and invoice ingestion to generate real-time cash flow monitoring, predictive runway forecasting, and automated executive reporting.
+- **Demo Video**: [MioCFO Demo Video](/media/projects/miocfo/mioCFO.mp4)
+- **Summary**: Engineered a zero-to-one SME B2B financial advisory ("Virtual CFO") platform (TypeScript, React 18, Tailwind CSS, shadcn/ui, Jotai, TanStack Query v5, NestJS 11, Fastify, Prisma 7, PostgreSQL) integrating banking feeds, FatturaPA/Corrispettivi XML, and AI invoice/statement parsing to deliver real-time cashflow monitoring, P&L, KPIs, and runway forecasting.
 - **Context**: MioCFO is an AI financial intelligence and cash-flow management platform built for SMEs and their accountants. Small and medium businesses typically lack real-time financial visibility — managing cash flow reactively via spreadsheets and delayed bank exports rather than live, predictive data.
-- **Problem**: The platform needed to ingest heterogeneous data from banking feeds and invoice systems, normalise it in real time, and surface actionable intelligence (cash runway forecasting, spend categorisation, automated executive reporting) in a way that felt intuitive to non-technical finance users.
+- **Problem**: The platform needed to ingest 1,000+ heterogeneous financial documents (FatturaPA/Corrispettivi XML, PDF bank statements, bulk images) without race conditions or LLM rate-limit failures, achieve high categorization accuracy despite noisy OCR/PDF inputs, and surface actionable intelligence (cash runway, P&L, DSO/DPO/EBITDA KPIs) to non-technical finance users.
 - **Actions**:
-  - **Banking Feed Integration**: Connected live banking data sources, normalising transaction streams into a unified financial data model.
-  - **Invoice Ingestion Pipeline**: Built automated invoice parsing and reconciliation workflows, reducing manual bookkeeping overhead.
-  - **Real-Time Cash Flow Monitoring**: Implemented event-driven dashboards giving SMEs an always-current view of liquidity, burn rate, and upcoming obligations.
-  - **Predictive Runway Forecasting**: Integrated ML-driven forecasting models to project cash runway under multiple spend scenarios, enabling proactive financial decision-making.
-  - **Automated Executive Reporting**: Generated structured, scheduled financial summaries for accountants and business owners without manual data extraction.
-- **Results**:
-  - Delivered a fully operational AI financial analytics platform from architecture to production between April and July 2026.
-  - Reduced manual financial reporting effort for SME clients through automated invoice reconciliation and scheduled executive summaries.
-  - Enabled finance teams to shift from reactive to predictive cash management through real-time monitoring and runway forecasting.
+  - **Contract-First Full-Stack Architecture**: Built `MioCfoFrontend` (Feature-based MVVM, React 18, Vite, Jotai, OpenAPI-typed client) and `MioCfoBackend` (modular NestJS 11 + Fastify monolith, Prisma 7, PostgreSQL) connected via a shared OpenAPI contract with 3-role RBAC.
+  - **Resilient Async Ingestion Pipeline**: Configured rate-limited LLM background queues, DB-backed task tracking with startup orphan recovery, PostgreSQL advisory locks, and scheduled cron jobs.
+  - **Multimodal AI & Deterministic Reconciliation**: Built a multi-agent LangGraph pipeline for PDF and Italian FatturaPA/Corrispettivi XML documents, pairing Gemini structured outputs with Zod schema validation and mathematical balance reconciliation, traced and evaluated with Langfuse—alongside a rapid-review UX fallback for low-confidence entries.
+  - **Iterative Beta Delivery**: Conducted weekly direct user interviews with 20 active SME beta users to ship real-time cash flow monitoring, P&L, predictive runway forecasting, and automated executive reporting.
+- **Results & Verified Metrics**:
+  - Parsed **1,000+ financial documents** reliably in production via background task queues and advisory locks.
+  - Achieved **95% automated categorization accuracy** on cash flows using Gemini APIs + LangGraph + deterministic reconciliation, with frictionless manual fallback.
+  - Delivered end-to-end real-time financial insights for **20 active SME beta users**, shifting finance teams from reactive spreadsheets to predictive cash management.
+- **Skills Used**: TypeScript, React, Tailwind CSS, NestJS, Fastify, Prisma, PostgreSQL, Gemini API, LangGraph, Langfuse, OpenAPI, Zod.
 
 ### 6.3 Commigo — Real-Time Telemetry & Streamlined Onboarding under High Concurrency
 - **Period**: `2024` – `2026`
@@ -48,18 +49,17 @@
 - **Context**: Co-founded Commigo SRL, a B2B SaaS startup built from scratch to provide real-time interactive attendee engagement for enterprise clients during live exhibitions and corporate events.
 - **Problem**: Clients initially requested an extensive suite of custom features because attendees were dropping off. Investigating system logs revealed the real bottleneck: complex registration and sign-up flows caused onboarding friction, and sudden traffic spikes when an entire room joined simultaneously caused latency.
 - **Actions**:
-  - Owned product strategy, client technical discovery across 10+ enterprise B2B clients, and full-stack delivery from zero to production.
-  - Analysed real-time telemetry and pushed back on building bloated custom features, architecting a zero-install guest join flow with real-time WebSocket state synchronisation and failover on Node.js, React, and Docker.
+  - **MetaClass / LearningVerse & Commigo WebSocket SaaS**: Owned product strategy, client discovery across 10+ enterprise B2B clients, and full-stack delivery on Node.js, React, and Docker—shipping a zero-install guest join flow with real-time WebSocket state sync after analyzing live telemetry. Also commercialized **LearningVerse** (multiplayer VR language learning app for Meta Quest, showcased at **Maker Faire Rome**) with an **€8,000 licensing contract** for a **40-hour course** at the University of Salerno, engineering low-latency C# networking pipelines in Unity syncing **100 interactable 3D objects** for **20 concurrent VR users**.
+  - **MatEditPro**: Led technical architecture and development of **MatEditPro** (€9,000 web 3D furniture catalog editor built with React, Three.js, and WebGL).
 - **Results & Verified Metrics**:
-  - 10+ enterprise B2B clients.
-  - Deployed across 15+ live events with 500+ active users.
-  - Maintained 99.9% uptime during peak concurrency (30+ concurrent users per session).
-  - Cut onboarding time by 40% and secured over €30,000 in commercial revenue.
-- **Skills Used**: React, Node.js, Docker.
+  - 10+ enterprise B2B clients; €30,000+ Commigo SaaS commercial revenue plus €17,000 in delivered contracts (LearningVerse €8,000, MatEditPro €9,000).
+  - Deployed across 15+ live events with 500+ active users; maintained 99.9% uptime during peak concurrency (30+ concurrent users per session) and cut onboarding time by 40%.
+- **Skills Used**: React, Node.js, Docker, Unity, C#, Three.js, WebGL.
 
 ### 6.4 Hapgree — Multi-Tiered Data Ingestion, Receipt OCR & AI Fallback
 - **Organization**: Hapgree SRL
 - **Role**: Product & Mobile Engineer Consultant
+- **URL**: https://www.hapgree.com/
 - **Context**: At Hapgree, the core product required users to log their daily purchases to calculate their personal CO2 footprint.
 - **Problem**: Initial implementation relied on scanning individual grocery barcodes via the external OpenFoodFacts database, causing three roadblocks: database coverage gaps (missing local brands/supermarket items), severe UX friction (tedious item-by-item scanning), and escalating API costs & latency.
 - **Actions**:
@@ -80,27 +80,39 @@
 - **Role**: Lead HCI & Mixed Reality Researcher
 - **Links**:
   - GitHub: https://github.com/Everysimo/cARdefender
-  - Demo Video: https://www.youtube.com/watch?v=6SNgpwjNY0M
+  - Demo Video (YouTube): https://www.youtube.com/watch?v=6SNgpwjNY0M
+  - Demo Video (MP4): [cARdefender Demo Video](/media/projects/cARdefender/cARdefender_Demo.mp4)
   - IEEE Paper: https://ieeexplore.ieee.org/abstract/document/11236242
 - **Summary**: Spearheaded UX research and system engineering for real-time object tracking in high-speed mobile environments, awarded Best Poster at IEEE ISMAR 2025.
 - **Context**: Initiated during an international research traineeship at the University of Glasgow HCI Lab with Prof. Stephen Brewster and expanded as Master's thesis research in Computer Science at the University of Salerno, culminating in publication and recognition at IEEE ISMAR 2025 in Daejeon, South Korea.
 - **Problem**: In-vehicle Mixed Reality experiences suffer from tracking drift during vehicle acceleration and turns, alongside severe passenger motion sickness caused by visual-vestibular mismatch in moving cars.
 - **Actions**:
-  - Engineered a real-time in-vehicle Mixed Reality game in Unity and C# coupling computer vision object tracking with vehicle-motion-aware spatial anchoring.
-  - Designed UX heuristics and visual comfort mitigations tailored for high-speed passenger environments, running structured user trials across Glasgow and Salerno.
-  - Authored the peer-reviewed research paper and presented the work internationally at IEEE ISMAR 2025 in Daejeon, South Korea.
+  - Engineered **cARdefender**, a real-time in-vehicle Mixed Reality passenger game in **Unity, C#, ZED 2 Stereo SDK, and C++ spatial mapping algorithms**, coupling computer vision object tracking with vehicle-motion-aware spatial anchoring.
+  - Designed UX heuristics and visual comfort mitigations tailored for high-speed passenger environments, validating in-car spatial tracking across **20 real-world driving test sessions** inside moving vehicles in Glasgow and Salerno.
+  - Secured a competitive **Erasmus+ research traineeship grant** under **Prof. Stephen Brewster**, authored the peer-reviewed research paper, and presented the work internationally at **IEEE ISMAR 2025** in Daejeon, South Korea.
 - **Results & Verified Metrics**:
-  - Best Poster Award at IEEE ISMAR 2025 in Daejeon, South Korea.
-  - Validated passenger comfort, motion sickness mitigation, and interaction stability in moving-vehicle Mixed Reality trials.
+  - **Best Poster Award** at **IEEE ISMAR 2025** in Daejeon, South Korea.
+  - Validated in-car spatial tracking, passenger comfort, motion sickness mitigation, and interaction stability across **20 real-world driving test sessions** inside moving vehicles.
   - Published in IEEE ISMAR 2025 proceedings; contributed to Master's Degree in Computer Science (`110/110 with honours`).
-- **Skills Used**: Unity (AR/VR), C#, Computer Vision (YOLO), HCI / UX Usability, Mixed Reality.
+- **Skills Used**: Unity (AR/VR), C#, C++, ZED 2 Stereo SDK, Computer Vision (YOLO), HCI / UX Usability, Mixed Reality.
 
 ### 6.6 Botanic AR — Multi-User Collaborative Spatial System
 - **Period**: `2023-12-01` – `2024-03-16`
+- **Organization**: University of Salerno
+- **Role**: Lead AR/MR Developer & Researcher
 - **Links**:
   - Demo Video: https://www.youtube.com/watch?v=5CqmI_l-LuI
   - IEEE Paper: https://ieeexplore.ieee.org/abstract/document/10536455
-- **Summary**: Engineered a low-latency multi-user cooperative AR platform with real-time state synchronisation, presented and demonstrated live at IEEE VR 2024.
+- **Summary**: Engineered a low-latency co-located multiplayer cooperative AR game in Unity for Meta Quest 3, enabling real-time spatial synchronization of virtual objects in a shared physical environment, demonstrated live and published at IEEE VR 2024.
+- **Context**: Co-located Mixed Reality experiences allow multiple users in the same room to interact with shared virtual entities, requiring tight spatial alignment and low-latency state sync to preserve immersion during fast-paced cooperative gameplay.
+- **Problem**: Needed a reliable co-located spatial synchronization architecture on Meta Quest 3 capable of keeping shared virtual objects, player actions, and boss-enemy states consistent across multiple headsets in the same physical environment without noticeable drift or lag.
+- **Actions**:
+  - Engineered **BotanicAR** in **Unity** and **C#** for **Meta Quest 3**, implementing shared physical-space spatial anchoring and low-latency multiplayer state synchronization so co-located players could cooperatively fight a giant carnivorous plant.
+  - Integrated modular C# networking and interaction components reused across subsequent AR/VR research prototypes, and conducted user studies evaluating cooperative usability and social presence.
+- **Results & Verified Metrics**:
+  - Published a peer-reviewed paper and demonstrated **BotanicAR** live at **IEEE VR 2024** (`https://ieeexplore.ieee.org/abstract/document/10536455`).
+  - Achieved real-time, drift-free co-located spatial synchronization across multiple Meta Quest 3 headsets in a shared physical space.
+- **Skills Used**: Unity (AR/VR), C#, Meta Quest 3, Mixed Reality, Distributed Systems, HCI / UX Usability.
 
 ### 6.7 MetaClass for Business — Agile Project Management & Enterprise Software Platform
 - **Period**: `2023-10-01` – `2024-02-28`
@@ -141,12 +153,23 @@
 ### 6.9 Dark Pattern Detection — Bachelor's Thesis (ML & NLP)
 - **Period**: `2022`
 - **Organization**: University of Salerno (BSc Computer Science Thesis)
+- **Role**: BSc Thesis Researcher
 - **URL**: https://github.com/Everysimo/DarkPattern_Thesis
-- **Summary**: Bachelor's thesis (`110/110 with honours`) combining web scraping pipelines, NLP semantic feature extraction, and Machine Learning classifiers to detect Dark Patterns and analyze user behavior (clicks, dwell time, navigation patterns).
+- **Summary**: To classify 15 web dark pattern types, built a Python NLP pipeline (TF-IDF, over-sampling, 5 models) validated via Stratified K-Fold, reaching 94.7% accuracy with LinearSVC and 6x faster fitting.
 
-### 6.10 Travelty (IUM) — Community-Based Travel & Accessibility App
+### 6.10 Muxi — VR Voice Assistant (BERT, NER & FastAPI for MetaCUX)
+- **Period**: `2023`
+- **Organization**: University of Salerno (MetaCUX / IFIP INTERACT 2023)
+- **Role**: AI & VR Systems Engineer
+- **Links**:
+  - GitHub: https://github.com/Everysimo/Muxi_SE4AI
+  - Demo Video: [Muxi Demo Video](/media/projects/muxi/Muxi_Demo.mp4)
+- **Summary**: To streamline VR meetings (MetaCUX), built a voice assistant using BERT, NER, and FastAPI on a 900-phrase augmented dataset, achieving 95.5% intent precision and cutting task times by ~60%.
+
+### 6.11 Travelty (IUM) — Community-Based Travel & Accessibility App
 - **Period**: `2022`
 - **Organization**: University of Salerno (Human-Computer Interaction / IUM)
+- **Role**: UX/UI Designer & Mobile Developer
 - **Links**:
   - GitHub: https://github.com/Everysimo/IUM-2022-travelty
   - Figma Community (used by 1.3k+ users): https://www.figma.com/community/file/1228772501955251081/community-based-travel-app
@@ -156,3 +179,9 @@
   - **Credibility & Quality Ratings**: Dual rating system combining upvote/downvote credibility ranking (surfacing the most trustworthy info and filtering fake/inappropriate reviews) with 1–5 star place ratings.
   - **City Navigation**: Community tips on public transport (bus/train schedules) as well as driving and cycling routes.
   - **Inclusive Accessibility**: Dedicated accessibility tags for users with reduced mobility/wheelchairs (ramps, elevators, accessible restrooms, and parking spaces).
+
+### 6.12 3D Hotel Scan — Photogrammetry & 60 FPS WebGL Gaussian Splatting
+- **Period**: `2025`
+- **Role**: 3D Graphics & Computer Vision Engineer
+- **Demo Video**: [3D Hotel Scan Demo Video](/media/projects/3d_Hotel_Gaussian_Scanning/3D_Hotel_Scanning.mp4)
+- **Summary**: 5-step pipeline digitizing hotel spaces for browser exploration using 360° captures, Metashape photogrammetry, AI masking for moving-people artifact removal, and compressed 3D Gaussian Splatting payloads for 60 FPS WebGL rendering on standard laptops (see `projects/3d-hotel-scan.md`).

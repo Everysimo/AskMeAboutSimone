@@ -3,7 +3,7 @@ import gsap from 'gsap';
 import { useEffect, useRef, useState } from 'react';
 import { UI_COPY, type Locale } from '../i18n';
 
-export type Route = 'chat' | 'profile' | 'projects';
+export type Route = 'home' | 'projects' | 'cv' | 'chat';
 
 export interface SidebarProps {
   lang: Locale;
@@ -13,12 +13,26 @@ export interface SidebarProps {
 }
 
 const NAV_ITEMS: Array<{ route: Route; href: string }> = [
-  { route: 'chat', href: '#/' },
-  { route: 'profile', href: '#/profile' },
+  { route: 'home', href: '#/' },
   { route: 'projects', href: '#/projects' },
+  { route: 'cv', href: '#/cv' },
+  { route: 'chat', href: '#/chat' },
 ];
 
 function NavIcon({ route }: { route: Route }) {
+  if (route === 'home') {
+    return (
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path
+          d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z"
+          stroke="currentColor"
+          strokeWidth="1.9"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    );
+  }
   if (route === 'chat') {
     return (
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -32,16 +46,17 @@ function NavIcon({ route }: { route: Route }) {
       </svg>
     );
   }
-  if (route === 'profile') {
+  if (route === 'cv') {
     return (
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <path
-          d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2M12 11a4 4 0 100-8 4 4 0 000 8z"
+          d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6z"
           stroke="currentColor"
           strokeWidth="1.9"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
+        <path d="M14 2v6h6M8 13h8M8 17h5" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
       </svg>
     );
   }
@@ -340,7 +355,7 @@ export default function Sidebar({ lang, route, onLang, contactMailto }: SidebarP
 
         <div className="sidebar-brand">
           <a href="#/" className="sidebar-brand__link">
-            <span className="status-dot" aria-hidden="true" />
+            <img src="/media/Logos/LogoSimoneSpera.svg" alt="" className="brand-logo" aria-hidden="true" />
             <div>
               <div className="sidebar-brand__name">Simone Spera</div>
               <div className="sidebar-brand__role">{t.subtitle}</div>

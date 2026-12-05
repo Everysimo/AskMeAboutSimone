@@ -7,6 +7,17 @@ import { ChatImage, ImageCarousel, VideoCard, type CarouselItem } from '../forma
 import { UI_COPY, type Locale } from '../i18n';
 import { classifyVideoUrl } from '../mediaParser';
 
+function getSortYear(period: string): number {
+  const matches = period.match(/(?:19|20)\d{2}/g);
+  if (!matches || matches.length === 0) return 2025;
+  return Math.max(...matches.map((y) => Number(y)));
+}
+
+const SORTED_PROJECTS = [...PROJECTS]
+  .map((project, index) => ({ project, index, year: getSortYear(project.period) }))
+  .sort((a, b) => (b.year !== a.year ? b.year - a.year : a.index - b.index))
+  .map((entry) => entry.project);
+
 export interface ProjectsPageProps {
   lang: Locale;
   onAsk: (project: Project, originEl: HTMLElement) => void;
@@ -176,12 +187,12 @@ function ProjectRow({
           <div className="project-row__media">
             {mediaItems.length === 1 ? (
               mediaItems[0].kind === 'video' ? (
-                <VideoCard item={mediaItems[0]} lang={lang} expandOnClick />
+                <VideoCard item={mediaItems[0]} lang={lang} expandOnClick autoplayPreview />
               ) : (
                 <ChatImage item={mediaItems[0]} lang={lang} />
               )
             ) : (
-              <ImageCarousel items={mediaItems} lang={lang} />
+              <ImageCarousel items={mediaItems} lang={lang} autoplayVideos />
             )}
           </div>
         )}
@@ -396,7 +407,7 @@ export default function ProjectsPage({ lang, onAsk }: ProjectsPageProps) {
       </header>
 
       <ul className="project-list">
-        {PROJECTS.map((project) => (
+        {SORTED_PROJECTS.map((project) => (
           <ProjectRow key={project.id} project={project} lang={lang} onAsk={onAsk} />
         ))}
       </ul>

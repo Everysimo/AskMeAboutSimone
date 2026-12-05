@@ -4,9 +4,11 @@ import { Flip } from 'gsap/Flip';
 import { SplitText } from 'gsap/SplitText';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import ChatPanel from './components/ChatPanel';
+import RecruiterNudge from './components/RecruiterNudge';
 import Sidebar, { type Route } from './components/Sidebar';
 import { PROJECTS, type Project } from './content/projects';
 import { normalizeLocale, UI_COPY, type Locale } from './i18n';
+import HomePage from './pages/HomePage';
 import ProfilePage from './pages/ProfilePage';
 import ProjectDetailPage from './pages/ProjectDetailPage';
 import ProjectsPage from './pages/ProjectsPage';
@@ -16,17 +18,27 @@ gsap.registerPlugin(useGSAP, Flip, SplitText);
 type ThemePreset = 'violet' | 'teal' | 'emerald' | 'amber' | 'slate';
 
 const LANG_STORAGE_KEY = 'simone-lang';
+const RECRUITER_NUDGE_DISMISSED_KEY = 'simone-recruiter-nudge-dismissed';
 const VALID_THEMES = new Set<ThemePreset>(['violet', 'teal', 'emerald', 'amber', 'slate']);
+
+function isRecruiterNudgeDismissed(): boolean {
+  try {
+    return sessionStorage.getItem(RECRUITER_NUDGE_DISMISSED_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
 
 function parseHash(hash: string): { route: Route; projectId?: string } {
   const clean = hash.replace(/^#\/?/, '').split('?')[0].toLowerCase();
-  if (clean === 'profile') return { route: 'profile' };
+  if (clean === 'chat') return { route: 'chat' };
+  if (clean === 'cv' || clean === 'profile') return { route: 'cv' };
   if (clean === 'projects') return { route: 'projects' };
   if (clean.startsWith('projects/')) {
     const projectId = clean.slice('projects/'.length).replace(/\/+$/, '');
     return { route: 'projects', projectId: projectId || undefined };
   }
-  return { route: 'chat' };
+  return { route: 'home' };
 }
 
 function sanitizeUrlParam(raw: string | null, maxLen: number): string | undefined {
@@ -92,6 +104,8 @@ export default function App() {
     window.matchMedia('(min-width: 900px)').matches,
   );
   const [attachedProject, setAttachedProject] = useState<Project | null>(null);
+  const [recruiterOpen, setRecruiterOpen] = useState(false);
+  const [nudgeDismissed, setNudgeDismissed] = useState<boolean>(isRecruiterNudgeDismissed);
 
   const stageRef = useRef<HTMLDivElement>(null);
   const pageScrollRef = useRef<HTMLDivElement>(null);
@@ -129,10 +143,12 @@ export default function App() {
       if (!isDesktop && next.route !== 'chat') {
         setDockOpen(false);
       }
+      // Skip Flip when transitioning to/from full-screen chat to avoid locking fixed dock & newly mounted .page-scroll
+      const currentlyChat = stageRef.current?.getAttribute('data-route') === 'chat';
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const shell = stageRef.current?.querySelector<HTMLElement>('.chat-shell');
       const currentlyVisible = Boolean(shell && shell.style.display !== 'none');
-      if (!reduced && currentlyVisible && (isDesktop || next.route === 'chat')) {
+      if (!reduced && !currentlyChat && next.route !== 'chat' && currentlyVisible && isDesktop) {
         pendingFlipRef.current = Flip.getState(shell!);
       } else {
         pendingFlipRef.current = null;
@@ -226,7 +242,25 @@ export default function App() {
   }, []);
 
   const handleExpandChat = useCallback(() => {
-    window.location.hash = '#/';
+    window.location.hash = '#/chat';
+  }, []);
+
+  const dismissRecruiterNudge = useCallback(() => {
+    setNudgeDismissed(true);
+    try {
+      sessionStorage.setItem(RECRUITER_NUDGE_DISMISSED_KEY, '1');
+    } catch {
+      // sessionStorage unavailable
+    }
+  }, []);
+
+  const handleOpenRecruiter = useCallback(() => {
+    setDockOpen(true);
+    setRecruiterOpen(true);
+  }, []);
+
+  const handleCloseRecruiter = useCallback(() => {
+    setRecruiterOpen(false);
   }, []);
 
   const askAboutProject = useCallback((project: Project, originEl: HTMLElement) => {
@@ -263,7 +297,14 @@ export default function App() {
       <div className="workspace">
         {route !== 'chat' && (
           <div ref={pageScrollRef} className="page-scroll">
-            {route === 'profile' ? (
+            {route === 'home' ? (
+              <HomePage
+                lang={lang}
+                onAsk={() => setDockOpen(true)}
+                onAskProject={askAboutProject}
+                scrollerRef={pageScrollRef}
+              />
+            ) : route === 'cv' ? (
               <ProfilePage lang={lang} onAsk={() => setDockOpen(true)} />
             ) : selectedProject ? (
               <ProjectDetailPage project={selectedProject} lang={lang} onAsk={askAboutProject} />
@@ -282,6 +323,18 @@ export default function App() {
           onExpand={handleExpandChat}
           attachedProject={attachedProject}
           onClearProject={handleClearProject}
+          recruiterOpen={recruiterOpen}
+          nudgeDismissed={nudgeDismissed}
+          onOpenRecruiter={handleOpenRecruiter}
+          onCloseRecruiter={handleCloseRecruiter}
+          onDismissNudge={dismissRecruiterNudge}
+        />
+
+        <RecruiterNudge
+          lang={lang}
+          visible={route !== 'chat' && !dockOpen && !nudgeDismissed && !recruiterOpen}
+          onOpen={handleOpenRecruiter}
+          onDismiss={dismissRecruiterNudge}
         />
       </div>
     </div>

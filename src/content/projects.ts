@@ -33,6 +33,82 @@ export interface Project {
 
 export const PROJECTS: Project[] = [
   {
+    id: 'mateditpro',
+    title: 'MatEditPro',
+    period: '2025',
+    tech: ['Three.js', 'WebGL Shaders', 'React', 'TypeScript', 'Accessible UX', 'Texture Layering'],
+    links: [],
+    videos: [
+      {
+        url: '/media/projects/MatEditPro/MatEditPro.mp4',
+        label: {
+          it: 'Demo video MatEditPro (Editor 3D WebGL)',
+          en: 'MatEditPro Demo Video (WebGL 3D Editor)',
+        },
+      },
+    ],
+    copy: {
+      it: {
+        summary:
+          'Strumento browser-based di personalizzazione materiali e superfici 3D per il settore arredo, realizzato con Three.js e shader WebGL.',
+        role: 'Lead Architect & Full-Stack Developer',
+        did: [
+          'Progettato per un’azienda di arredamento affinché gli interior designer potessero personalizzare nel browser superfici cucina scansionate senza software 3D complessi.',
+          'Implementato con Three.js e shader WebGL custom per selezionare superfici, stratificare texture, regolare riflettività ed esportare asset pronti per il catalogo.',
+          'Consegnato come contratto enterprise (€9.000) presso Commigo SRL con UX accessibile e rendering fluido nel browser.',
+        ],
+      },
+      en: {
+        summary:
+          'Browser-based 3D material and surface customization tool built with Three.js and WebGL shaders for interior designers.',
+        role: 'Lead Architect & Full-Stack Developer',
+        did: [
+          'Built for a furniture company so interior designers could customize scanned kitchen surfaces in the browser without complex 3D software.',
+          'Using Three.js and WebGL shaders, users select surfaces, layer textures, adjust reflectivity, and export catalog-ready assets.',
+          'Delivered as a €9,000 commercial contract at Commigo SRL with accessible UX and real-time browser rendering.',
+        ],
+      },
+    },
+  },
+  {
+    id: '3d-hotel-scan',
+    title: '3D Hotel Scan',
+    period: '2025',
+    tech: ['Gaussian Splatting', 'WebGL Viewer', 'AI Masking', 'Photogrammetry', 'Metashape'],
+    links: [],
+    videos: [
+      {
+        url: '/media/projects/3d_Hotel_Gaussian_Scanning/3D_Hotel_Scanning.mp4',
+        label: {
+          it: 'Demo video 3D Hotel Scan (Gaussian Splatting 60 FPS)',
+          en: '3D Hotel Scan Demo Video (60 FPS Gaussian Splatting)',
+        },
+      },
+    ],
+    copy: {
+      it: {
+        summary:
+          'Fotogrammetria e 3D Gaussian Splatting WebGL a 60 FPS: pipeline in 5 step per digitalizzare spazi hotel esplorabili da browser.',
+        role: '3D Graphics & Computer Vision Engineer',
+        did: [
+          'Digitalizzati ambienti alberghieri per l’esplorazione nel browser tramite acquisizioni 360°, fotogrammetria Metashape e 3D Gaussian Splatting.',
+          'Rimossi gli artefatti di persone in movimento con AI masking automatizzato.',
+          'Compressi i payload 3D per garantire rendering fluido a 60 FPS su laptop standard.',
+        ],
+      },
+      en: {
+        summary:
+          'Photogrammetry & 60 FPS WebGL Gaussian Splatting: 5-step pipeline digitizing hotel spaces for browser exploration.',
+        role: '3D Graphics & Computer Vision Engineer',
+        did: [
+          'Digitized hotel spaces for browser exploration using 360° captures, Metashape photogrammetry, and 3D Gaussian Splatting.',
+          'Removed moving-people artifacts with AI masking across the reconstruction pipeline.',
+          'Compressed 3D payloads for smooth 60 FPS WebGL rendering on standard laptops.',
+        ],
+      },
+    },
+  },
+  {
     id: 'job-finder',
     title: 'Job Finder AI',
     period: '2026',
@@ -69,6 +145,15 @@ export const PROJECTS: Project[] = [
     period: '2026',
     tech: ['React 18', 'TypeScript', 'Jotai', 'NestJS 11', 'Fastify', 'PostgreSQL', 'Prisma 7', 'Google Gemini', 'LangGraph', 'Langfuse'],
     links: [{ label: 'Sito web', url: 'https://www.miocfo.com/' }],
+    videos: [
+      {
+        url: '/media/projects/miocfo/mioCFO.mp4',
+        label: {
+          it: 'Demo video MioCFO',
+          en: 'MioCFO Demo Video',
+        },
+      },
+    ],
     images: [
       {
         src: '/media/projects/miocfo/LandingPage.png',
@@ -137,24 +222,22 @@ export const PROJECTS: Project[] = [
     copy: {
       it: {
         summary:
-          'Piattaforma di intelligenza finanziaria per PMI e commercialisti con monitoraggio cassa in tempo reale e previsioni di runway.',
-        role: 'Architect & Product Engineer',
+          'Piattaforma B2B zero-to-one di intelligenza finanziaria per PMI e commercialisti con parsing AI (95% accuratezza) su oltre 1.000 documenti.',
+        role: 'Co-Creator & Lead Developer',
         did: [
-          'Integrati flussi bancari live normalizzando le transazioni in un modello dati finanziario unificato.',
-          'Costruita la pipeline di ingestion e riconciliazione automatica delle fatture.',
-          'Realizzate dashboard event-driven per monitorare liquidità, burn rate e scadenze in tempo reale.',
-          'Integrati modelli ML di forecasting del cash runway su più scenari e reportistica automatica per commercialisti e imprenditori.',
+          'Le PMI gestivano la cassa su fogli di calcolo frammentati; ho progettato l’architettura contract-first (React 18, Jotai, NestJS 11, Fastify, Prisma 7, PostgreSQL) con code asincrone, recovery su DB e advisory lock su PostgreSQL per parsare oltre 1.000 documenti finanziari.',
+          'Gli estratti conto PDF complessi mettevano in crisi le estrazioni LLM standard: ho costruito una pipeline multi-agente LangGraph + Gemini con riconciliazione deterministica Zod e tracing Langfuse, raggiungendo il 95% di accuratezza e affiancando una UX di rapid-review per le correzioni manuali.',
+          'Confrontandomi settimanalmente con 20 PMI in beta alla ricerca di visibilità su P&L, cash runway e KPI (DSO/DPO/EBITDA), ho tradotto i feedback in iterazioni immediate.',
         ],
       },
       en: {
         summary:
-          'AI financial intelligence platform for SMEs and accountants with real-time cash-flow monitoring and predictive runway forecasting.',
-        role: 'Architect & Product Engineer',
+          'Zero-to-one B2B financial intelligence platform for SMEs and accountants with 95% AI categorization accuracy across 1,000+ documents.',
+        role: 'Co-Creator & Lead Developer',
         did: [
-          'Connected live banking feeds and normalized transaction streams into a unified financial data model.',
-          'Built automated invoice ingestion and reconciliation workflows to cut manual bookkeeping.',
-          'Implemented event-driven dashboards tracking liquidity, burn rate, and upcoming obligations.',
-          'Integrated ML-driven cash runway forecasting across spend scenarios plus scheduled executive reporting.',
+          'SMEs were managing cash flow on fragmented spreadsheets, so I engineered a contract-first platform (React 18, Jotai, NestJS 11, Fastify, Prisma 7, PostgreSQL) with async background queues, DB-backed task recovery, and PostgreSQL advisory locks to parse 1,000+ financial documents.',
+          'Noisy PDF statements often broke naive LLM extraction; I built a multi-agent LangGraph + Gemini pipeline with Zod deterministic reconciliation and Langfuse evals, hitting 95% accuracy while adding a rapid-review UX fallback.',
+          'Working weekly with 20 active SME beta users needing real-time P&L, cash runway, and DSO/DPO/EBITDA visibility, I shipped immediate product iterations from their feedback.',
         ],
       },
     },
@@ -162,9 +245,18 @@ export const PROJECTS: Project[] = [
   {
     id: 'fitrats',
     title: 'FitRats',
-    period: '', // TODO contenuti: aggiungere periodo esatto
-    tech: ['Flutter', 'Dart', 'Riverpod 3', 'go_router', 'OpenAPI', 'WebAssembly'],
+    period: '01/2026 – 05/2026',
+    tech: ['Flutter', 'Dart', 'Riverpod 3', 'go_router', 'OpenAPI', 'WebAssembly', 'Node.js', 'PostgreSQL', 'Docker'],
     links: [], // TODO contenuti: aggiungere link pubblico o repository se disponibile
+    videos: [
+      {
+        url: '/media/projects/fitrats/FitRatsDemo.mp4',
+        label: {
+          it: 'Demo video FitRats',
+          en: 'FitRats Demo Video',
+        },
+      },
+    ],
     images: [
       {
         src: '/media/projects/fitrats/LandingPage.png',
@@ -268,22 +360,22 @@ export const PROJECTS: Project[] = [
     copy: {
       it: {
         summary:
-          'Piattaforma multipiattaforma (Flutter Web & Mobile) per personal trainer, atleti e admin con authoring avanzato delle schede.',
-        role: 'Product Engineer',
+          'Piattaforma SaaS B2B zero-to-one (Flutter WebAssembly & Mobile + Node.js/PostgreSQL/Docker) validata con 10 personal trainer.',
+        role: 'Co-Creator & Lead Developer',
         did: [
-          'Progettata l’architettura Feature-First Evolved MVVM con Riverpod 3, GoRouter e ruoli separati (Coach, Client, Admin) da un’unica codebase.',
-          'Implementato il builder schede multi-settimana con 7 metodologie (Normal, Super Set, Circuit, Back Off, Drop Set, AMRAP, EMOM), progressioni e analisi volume muscolare.',
-          'Realizzato onboarding con link d’invito e QR magic-link, esportazione PDF personalizzabile e app mobile per tracciare serie e check-in.',
+          'I personal trainer gestivano schede e progressi su strumenti scollegati: ho progettato l’architettura Feature-First Evolved MVVM in Flutter (WebAssembly & Mobile) con Riverpod 3, GoRouter RBAC e OpenAPI collegata a un backend Node.js e PostgreSQL in Docker.',
+          'Ho realizzato il builder multi-settimana con 7 metodologie (Normal, Super Set, Circuit, Back Off, Drop Set, AMRAP, EMOM), progressioni e analisi del volume muscolare pesato.',
+          'L’onboarding e la gestione clienti erano lenti; introducendo QR/magic-link, bozze offline ed export PDF e iterando con 10 personal trainer in test diretti, ho portato il flusso dal concept alla produzione.',
         ],
       },
       en: {
         summary:
-          'Cross-platform coaching and workout-authoring platform built in Flutter (Web & Mobile) for coaches, clients, and admins.',
-        role: 'Product Engineer',
+          'Zero-to-one B2B SaaS platform (Flutter WebAssembly & Mobile + Node.js/PostgreSQL/Docker) validated with 10 personal trainers.',
+        role: 'Co-Creator & Lead Developer',
         did: [
-          'Structured a Feature-First Evolved MVVM architecture with Riverpod 3, GoRouter role guards, and 19 feature modules from a single codebase.',
-          'Built the multi-week workout creator supporting 7 block types (Normal, Super Set, Circuit, Back Off, Drop Set, AMRAP, EMOM), progressions, and muscle-volume analytics.',
-          'Delivered QR magic-link client onboarding, customizable PDF plan export, and a mobile workout execution and check-in experience.',
+          'Personal trainers were juggling disconnected tools, so I built a Feature-First Evolved MVVM architecture in Flutter (WebAssembly & Mobile) with Riverpod 3, GoRouter RBAC, and OpenAPI on a Dockerized Node.js and PostgreSQL backend.',
+          'Implemented the multi-week workout creator supporting 7 block types (Normal, Super Set, Circuit, Back Off, Drop Set, AMRAP, EMOM), progressions, and weighted muscle-volume analytics.',
+          'Client onboarding and authoring had high friction; by shipping QR/magic-link access, offline drafts, and customizable PDF export through hands-on testing with 10 personal trainers, I streamlined the workflow from concept to production.',
         ],
       },
     },
@@ -291,9 +383,18 @@ export const PROJECTS: Project[] = [
   {
     id: 'groomingpro',
     title: 'GroomingPro',
-    period: '', // TODO contenuti: aggiungere periodo esatto
+    period: '2025 – 2026',
     tech: ['React', 'TypeScript', 'Zustand', 'FullCalendar', 'Flask', 'PostgreSQL', 'Socket.IO', 'WhatsApp API', 'Telegram', 'Docker'],
     links: [{ label: 'GitHub', url: 'https://github.com/Everysimo/GroomingPro' }],
+    videos: [
+      {
+        url: '/media/projects/groomingpro/GroomigPro_Demo.mp4',
+        label: {
+          it: 'Demo video GroomingPro',
+          en: 'GroomingPro Demo Video',
+        },
+      },
+    ],
     images: [
       {
         src: '/media/projects/groomingpro/Home_Calendar.png',
@@ -408,7 +509,16 @@ export const PROJECTS: Project[] = [
     title: 'Hapgree',
     period: '2024 – 2026',
     tech: ['Flutter', 'Dart', 'TypeScript', 'Fastify', 'MySQL', 'Prisma', 'OCR', 'OpenAPI', 'Firebase'],
-    links: [], // TODO contenuti: aggiungere link app/sito se pubblico
+    links: [{ label: 'Sito web', url: 'https://www.hapgree.com/' }],
+    videos: [
+      {
+        url: '/media/projects/hapgree/Hapgree_Demo.mp4',
+        label: {
+          it: 'Demo video Hapgree',
+          en: 'Hapgree Demo Video',
+        },
+      },
+    ],
     images: [
       {
         src: '/media/projects/hapgree/Onboarding.jpeg',
@@ -543,31 +653,40 @@ export const PROJECTS: Project[] = [
     id: 'cardefender',
     title: 'cARdefender',
     period: '2024 – 2025',
-    tech: ['Unity', 'C#', 'Computer Vision (YOLO)', 'Mixed Reality', 'HCI'],
+    tech: ['Unity', 'C#', 'C++', 'ZED 2 Stereo SDK', 'Computer Vision (YOLO)', 'Mixed Reality', 'HCI'],
     links: [
       { label: 'GitHub', url: 'https://github.com/Everysimo/cARdefender' },
       { label: 'Demo video', url: 'https://www.youtube.com/watch?v=6SNgpwjNY0M' },
       { label: 'Paper IEEE', url: 'https://ieeexplore.ieee.org/abstract/document/11236242' },
     ],
+    videos: [
+      {
+        url: '/media/projects/cARdefender/cARdefender_Demo.mp4',
+        label: {
+          it: 'Demo video cARdefender (Mixed Reality in auto)',
+          en: 'cARdefender Demo Video (In-Vehicle MR)',
+        },
+      },
+    ],
     copy: {
       it: {
         summary:
-          'Sistema di Mixed Reality in auto con object tracking in tempo reale, premiato Best Poster a IEEE ISMAR 2025 in Corea del Sud.',
+          'Gioco Mixed Reality in auto (Unity, ZED 2 Stereo SDK, C++) validato in 20 sessioni reali di guida; Best Poster a IEEE ISMAR 2025.',
         role: 'Lead HCI & Mixed Reality Researcher',
         did: [
-          'Avviato durante lo scambio all’HCI Lab dell’Università di Glasgow (con Prof. Stephen Brewster) e sviluppato come tesi magistrale.',
-          'Sviluppato in Unity e C# un sistema MR che accoppia tracking Computer Vision e ancoraggio spaziale resistente ad accelerazioni e curve.',
-          'Progettate e validate con test su utenti a Glasgow e Salerno euristiche visive per ridurre la cinetosi dei passeggeri.',
+          'Con una borsa competitiva Erasmus+ all’HCI Lab di Glasgow (con Prof. Stephen Brewster), ho avviato la ricerca sull’interazione MR in auto poi pubblicata e premiata Best Poster a IEEE ISMAR 2025.',
+          'In veicoli in movimento accelerazioni e curve causavano drift e cinetosi: ho sviluppato cARdefender in Unity, C#, ZED 2 Stereo SDK e algoritmi C++ di spatial mapping con ancoraggio resistente al moto del veicolo.',
+          'Ho validato il tracking spaziale e la riduzione della cinetosi eseguendo 20 sessioni reali di test alla guida in veicoli in movimento tra Glasgow e Salerno.',
         ],
       },
       en: {
         summary:
-          'In-vehicle Mixed Reality system coupling real-time computer vision with motion-comfort heuristics; Best Poster at IEEE ISMAR 2025.',
+          'In-vehicle Mixed Reality game (Unity, ZED 2 Stereo SDK, C++) validated across 20 real-world driving sessions; Best Poster at IEEE ISMAR 2025.',
         role: 'Lead HCI & Mixed Reality Researcher',
         did: [
-          'Initiated during an HCI Lab traineeship at the University of Glasgow (with Prof. Stephen Brewster) and expanded as MSc thesis research.',
-          'Built a Unity/C# Mixed Reality game pairing real-time object tracking with vehicle-motion-aware spatial anchoring.',
-          'Designed and validated motion-sickness mitigations through user trials in Glasgow and Salerno, winning Best Poster at IEEE ISMAR 2025.',
+          'Supported by a competitive Erasmus+ grant at the University of Glasgow HCI Lab (with Prof. Stephen Brewster), I initiated in-vehicle MR research that earned Best Poster at IEEE ISMAR 2025.',
+          'Inside moving cars, acceleration and turns caused severe tracking drift and motion sickness; I built cARdefender using Unity, C#, ZED 2 Stereo SDK, and C++ spatial mapping algorithms coupled with motion-aware anchoring.',
+          'Validated in-car spatial tracking and passenger comfort across 20 real-world driving test sessions inside moving vehicles.',
         ],
       },
     },
@@ -576,7 +695,7 @@ export const PROJECTS: Project[] = [
     id: 'botanic-ar',
     title: 'Botanic AR',
     period: '2023 – 2024',
-    tech: ['Augmented Reality', 'Multi-User Sync', 'HCI'],
+    tech: ['Unity', 'C#', 'Meta Quest 3', 'Augmented Reality', 'Multi-User Sync', 'HCI'],
     links: [
       { label: 'Demo video', url: 'https://www.youtube.com/watch?v=5CqmI_l-LuI' },
       { label: 'Paper IEEE', url: 'https://ieeexplore.ieee.org/abstract/document/10536455' },
@@ -584,18 +703,20 @@ export const PROJECTS: Project[] = [
     copy: {
       it: {
         summary:
-          'Piattaforma di Realtà Aumentata cooperativa multi-utente a bassa latenza, presentata dal vivo a IEEE VR 2024.',
+          'Gioco AR cooperativo multiplayer co-locato su Meta Quest 3 (Unity/C#), presentato con demo live e pubblicato a IEEE VR 2024.',
+        role: 'Lead AR/MR Developer & Researcher',
         did: [
-          'Progettato un sistema AR condiviso co-locato con sincronizzazione spaziale e interazione in tempo reale nello stesso spazio fisico.',
-          'Pubblicato e presentato con dimostrazione live a IEEE VR 2024.',
+          'I giochi AR co-locati soffrono spesso di drift spaziale tra visori nella stessa stanza: ho progettato BotanicAR in Unity e C# per Meta Quest 3 sincronizzando in tempo reale gli oggetti virtuali condivisi per combattere una pianta carnivora gigante.',
+          'Il sistema è stato pubblicato in un paper peer-reviewed e dimostrato dal vivo alla conferenza internazionale IEEE VR 2024.',
         ],
       },
       en: {
         summary:
-          'Low-latency co-located multi-user Augmented Reality platform presented and demonstrated live at IEEE VR 2024.',
+          'Co-located multiplayer cooperative AR game for Meta Quest 3 (Unity/C#), demonstrated live and published at IEEE VR 2024.',
+        role: 'Lead AR/MR Developer & Researcher',
         did: [
-          'Engineered a co-located cooperative AR system with real-time spatial synchronization in shared physical spaces.',
-          'Published and demonstrated live at IEEE VR 2024.',
+          'Co-located AR games often suffer from spatial drift across headsets in the same room; I engineered BotanicAR in Unity and C# for Meta Quest 3 with real-time spatial synchronization of shared virtual objects to fight a giant carnivorous plant.',
+          'Published a peer-reviewed paper and demonstrated the live system at IEEE VR 2024.',
         ],
       },
     },
@@ -644,22 +765,22 @@ export const PROJECTS: Project[] = [
     copy: {
       it: {
         summary:
-          'Workspace VR collaborativo per 30+ utenti simultanei, vincitore di 2 premi all’App Challenge Hackathon 2023 con Engineering Group.',
+          'Workspace VR collaborativo su Meta Quest (30+ utenti simultanei; LearningVerse monetizzato con contratto da €8.000 per corso da 40h a Salerno).',
         role: 'VR & Distributed Systems Engineer',
         did: [
           'Realizzato in Unity un campus virtuale Digital Twin con aula didattica, area social e simulazione antincendio interattiva.',
-          'Implementata sincronizzazione distribuita in tempo reale con voce e interazione spaziale per oltre 30 utenti VR.',
-          'Vinti 1° Premio Giuria Tecnica e Premio Giuria Giovani all’App Challenge Hackathon 2023.',
+          'Costruite pipeline di rete C# a bassa latenza in Unity per sincronizzare 100 oggetti 3D interattivi su 20 utenti VR simultanei (LearningVerse) e scalate fino a 30+ utenti.',
+          'Ottenuto un contratto di licenza da €8.000 per un programma UE (corso di 40 ore all’Università di Salerno) dopo i 2 premi vinti all’App Challenge Hackathon 2023.',
         ],
       },
       en: {
         summary:
-          'Collaborative VR workspace supporting 30+ concurrent users; double winner at App Challenge Hackathon 2023.',
+          'Collaborative Meta Quest VR workspace (30+ concurrent users; LearningVerse monetized via €8,000 licensing contract for a 40-hour Salerno course).',
         role: 'VR & Distributed Systems Engineer',
         did: [
           'Built a Unity Digital Twin campus featuring a lecture hall, social zone, and interactive fire-safety training stage.',
-          'Implemented distributed real-time state sync with voice and spatial interaction for 30+ concurrent VR users.',
-          'Won both 1st Prize Technical Jury and Young Jury Prize at App Challenge Hackathon 2023 with Engineering Group Metaverse Lab.',
+          'Engineered low-latency C# networking pipelines in Unity synchronizing 100 interactable 3D objects across 20 concurrent VR users (LearningVerse), scaling to 30+ users.',
+          'Secured an €8,000 software licensing contract for an EU-funded integration program (40-hour course at University of Salerno) following 2 awards at App Challenge Hackathon 2023.',
         ],
       },
     },
@@ -695,6 +816,73 @@ export const PROJECTS: Project[] = [
           'Designed a user-generated city guide to share places of interest (restaurants, shops, parks, museums) with photos, contacts, and service details.',
           'Built a dual rating system combining upvote/downvote credibility ranking (filtering fake or inappropriate reviews) with 1–5 star place ratings.',
           'Added city transit and route tips (bus, train, driving, cycling) plus dedicated wheelchair accessibility info (ramps, elevators, restrooms, and parking).',
+        ],
+      },
+    },
+  },
+  {
+    id: 'muxi',
+    title: 'Muxi',
+    period: '2023',
+    tech: ['Python', 'BERT', 'NER', 'FastAPI', 'NLP', 'Unity (AR/VR)'],
+    links: [{ label: 'GitHub', url: 'https://github.com/Everysimo/Muxi_SE4AI' }],
+    videos: [
+      {
+        url: '/media/projects/muxi/Muxi_Demo.mp4',
+        label: {
+          it: 'Demo video Muxi (Voice Assistant VR)',
+          en: 'Muxi Demo Video (VR Voice Assistant)',
+        },
+      },
+    ],
+    copy: {
+      it: {
+        summary:
+          'Per velocizzare i meeting in VR (MetaCUX), ho realizzato un assistente vocale basato su BERT, NER e FastAPI su un dataset aumentato di 900 frasi, ottenendo il 95,5% di precisione sugli intenti e riducendo i tempi di esecuzione del ~60%.',
+        role: 'AI & VR Systems Engineer',
+        did: [
+          'Sviluppata pipeline NLP basata su BERT e Named Entity Recognition (NER) addestrata su un dataset aumentato di 900 frasi per comandi vocali in ambienti VR (MetaCUX).',
+          'Esposto il servizio di inferenza tramite API FastAPI a bassa latenza integrata nel workspace collaborativo VR.',
+          'Raggiunto il 95,5% di precisione sul riconoscimento degli intenti riducendo i tempi operativi nei meeting VR del ~60%.',
+        ],
+      },
+      en: {
+        summary:
+          'To streamline VR meetings (MetaCUX), I built a voice assistant using BERT, NER, and FastAPI on a 900-phrase augmented dataset, achieving 95.5% intent precision and cutting task times by ~60%.',
+        role: 'AI & VR Systems Engineer',
+        did: [
+          'Built a BERT + Named Entity Recognition (NER) pipeline trained on a 900-phrase augmented dataset for hands-free VR meeting commands (MetaCUX).',
+          'Served low-latency intent and entity inference via FastAPI integrated directly with the collaborative VR workspace.',
+          'Achieved 95.5% intent precision and reduced in-meeting task completion times by ~60%.',
+        ],
+      },
+    },
+  },
+  {
+    id: 'darkpattern-thesis',
+    title: 'DarkPattern_Thesis',
+    period: '2022',
+    tech: ['Python', 'NLP', 'TF-IDF', 'Scikit-learn', 'LinearSVC', 'Web Scraping'],
+    links: [{ label: 'GitHub', url: 'https://github.com/Everysimo/DarkPattern_Thesis' }],
+    copy: {
+      it: {
+        summary:
+          'Per classificare 15 tipologie di dark pattern web, ho sviluppato una pipeline NLP in Python (TF-IDF, over-sampling, 5 modelli) validata con Stratified K-Fold, raggiungendo il 94,7% di accuratezza con LinearSVC e un training 6x più rapido.',
+        role: 'BSc Thesis Researcher',
+        did: [
+          'Costruita pipeline NLP in Python con vettorizzazione TF-IDF e tecniche di over-sampling per gestire lo sbilanciamento tra 15 categorie di dark pattern web.',
+          'Addestrati e confrontati 5 classificatori di Machine Learning con validazione Stratified K-Fold.',
+          'Ottenuto il 94,7% di accuratezza con LinearSVC riducendo di 6x i tempi di fitting rispetto ai modelli più pesanti.',
+        ],
+      },
+      en: {
+        summary:
+          'To classify 15 web dark pattern types, I built a Python NLP pipeline (TF-IDF, over-sampling, 5 models) validated via Stratified K-Fold, reaching 94.7% accuracy with LinearSVC and 6x faster fitting.',
+        role: 'BSc Thesis Researcher',
+        did: [
+          'Built a Python NLP classification pipeline with TF-IDF vectorization and over-sampling across 15 web dark pattern categories.',
+          'Benchmarked 5 Machine Learning models using Stratified K-Fold cross-validation.',
+          'Reached 94.7% classification accuracy with LinearSVC and 6x faster model fitting.',
         ],
       },
     },

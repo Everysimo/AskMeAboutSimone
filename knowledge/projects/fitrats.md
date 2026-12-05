@@ -272,3 +272,11 @@ flutter run -d chrome --dart-define=ENVIRONMENT=dev
 # Build for production/staging Web with WebAssembly
 flutter build web --dart-define=ENVIRONMENT=staging --wasm
 ```
+
+---
+
+## Traction & Verified Metrics
+- **Period & Role**: `01/2026 – 05/2026` · Co-Creator & Lead Developer.
+- **Demo Video**: [FitRats Demo Video](/media/projects/fitrats/FitRatsDemo.mp4)
+- **Backend & Infrastructure**: Connected the Flutter/Riverpod WebAssembly & mobile client to a **Node.js and PostgreSQL** backend containerized with **Docker**.
+- **Beta Validation**: Streamlined workout creation and client tracking for **10 personal trainers** by conducting hands-on user testing calls and iterating core product features continuously from concept to production.

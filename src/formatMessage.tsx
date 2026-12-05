@@ -192,7 +192,23 @@ export function ChatImage({ item, lang }: { item: ImageMeta; lang: Locale }) {
 
 export type CarouselItem = ImageMeta | VideoMeta;
 
-export function ImageCarousel({ items, lang }: { items: CarouselItem[]; lang: Locale }) {
+function buildLoopEmbedUrl(embedUrl: string): string {
+  const idMatch = /\/embed\/([\w-]+)/.exec(embedUrl);
+  const id = idMatch?.[1];
+  return id
+    ? `${embedUrl}&mute=1&loop=1&playlist=${id}&controls=0&playsinline=1&modestbranding=1`
+    : `${embedUrl}&mute=1&controls=0&playsinline=1`;
+}
+
+export function ImageCarousel({
+  items,
+  lang,
+  autoplayVideos = false,
+}: {
+  items: CarouselItem[];
+  lang: Locale;
+  autoplayVideos?: boolean;
+}) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [failedMap, setFailedMap] = useState<Record<number, boolean>>({});
@@ -297,27 +313,51 @@ export function ImageCarousel({ items, lang }: { items: CarouselItem[]; lang: Lo
                 {item.kind === 'video' ? (
                   <button
                     type="button"
-                    className={`video-stage msg-carousel__video-slide ${item.posterUrl && !failedMap[idx] ? '' : 'video-stage--studio'}`}
+                    className={`video-stage msg-carousel__video-slide ${autoplayVideos || (item.posterUrl && !failedMap[idx]) ? '' : 'video-stage--studio'}`}
                     onClick={() => openLightbox(idx)}
                     aria-label={`${copy.playVideoPrefix}: ${item.label}`}
                   >
-                    {item.posterUrl && !failedMap[idx] && (
-                      <img
+                    {autoplayVideos && item.provider === 'file' ? (
+                      <video
                         className="video-poster"
-                        src={item.posterUrl}
-                        alt={item.label}
-                        loading="lazy"
-                        decoding="async"
-                        onError={() => setFailedMap((prev) => ({ ...prev, [idx]: true }))}
+                        src={item.url}
+                        autoPlay
+                        loop
+                        muted
+                        playsInline
+                        preload="metadata"
                       />
+                    ) : autoplayVideos && item.provider === 'youtube' && item.embedUrl ? (
+                      <iframe
+                        className="video-poster home-loop-iframe"
+                        src={buildLoopEmbedUrl(item.embedUrl)}
+                        title={item.label}
+                        allow="autoplay; encrypted-media; picture-in-picture"
+                        loading="lazy"
+                        referrerPolicy="strict-origin-when-cross-origin"
+                        tabIndex={-1}
+                      />
+                    ) : (
+                      <>
+                        {item.posterUrl && !failedMap[idx] && (
+                          <img
+                            className="video-poster"
+                            src={item.posterUrl}
+                            alt={item.label}
+                            loading="lazy"
+                            decoding="async"
+                            onError={() => setFailedMap((prev) => ({ ...prev, [idx]: true }))}
+                          />
+                        )}
+                        <span className="video-scrim" aria-hidden="true" />
+                        <span className="video-play-btn" aria-hidden="true">
+                          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M8.5 5.6v12.8c0 .8.9 1.3 1.6.9l10.2-6.4c.7-.4.7-1.4 0-1.8L10.1 4.7c-.7-.4-1.6.1-1.6.9z" />
+                          </svg>
+                        </span>
+                      </>
                     )}
-                    <span className="video-scrim" aria-hidden="true" />
                     <span className="video-provider-pill">{item.hostLabel}</span>
-                    <span className="video-play-btn" aria-hidden="true">
-                      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M8.5 5.6v12.8c0 .8.9 1.3 1.6.9l10.2-6.4c.7-.4.7-1.4 0-1.8L10.1 4.7c-.7-.4-1.6.1-1.6.9z" />
-                      </svg>
-                    </span>
                   </button>
                 ) : failedMap[idx] ? (
                   <div className="msg-image-error">
@@ -560,10 +600,12 @@ export function VideoCard({
   item,
   lang,
   expandOnClick = false,
+  autoplayPreview = false,
 }: {
   item: VideoMeta;
   lang: Locale;
   expandOnClick?: boolean;
+  autoplayPreview?: boolean;
 }) {
   const [playing, setPlaying] = useState(false);
   const [lightboxOpen, setLightboxOpen] = useState(false);
@@ -607,7 +649,7 @@ export function VideoCard({
         ) : (
           <button
             type="button"
-            className={`video-stage ${showPoster ? '' : 'video-stage--studio'}`}
+            className={`video-stage ${autoplayPreview || showPoster ? '' : 'video-stage--studio'}`}
             onClick={expandOnClick ? openLightbox : () => setPlaying(true)}
             aria-label={
               expandOnClick
@@ -615,23 +657,47 @@ export function VideoCard({
                 : `${copy.playVideoPrefix}: ${item.label}`
             }
           >
-            {showPoster && (
-              <img
+            {autoplayPreview && item.provider === 'file' ? (
+              <video
                 className="video-poster"
-                src={item.posterUrl}
-                alt=""
-                loading="lazy"
-                decoding="async"
-                onError={() => setPosterFailed(true)}
+                src={item.url}
+                autoPlay
+                loop
+                muted
+                playsInline
+                preload="metadata"
               />
+            ) : autoplayPreview && item.provider === 'youtube' && item.embedUrl ? (
+              <iframe
+                className="video-poster home-loop-iframe"
+                src={buildLoopEmbedUrl(item.embedUrl)}
+                title={item.label}
+                allow="autoplay; encrypted-media; picture-in-picture"
+                loading="lazy"
+                referrerPolicy="strict-origin-when-cross-origin"
+                tabIndex={-1}
+              />
+            ) : (
+              <>
+                {showPoster && (
+                  <img
+                    className="video-poster"
+                    src={item.posterUrl}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    onError={() => setPosterFailed(true)}
+                  />
+                )}
+                <span className="video-scrim" aria-hidden="true" />
+                <span className="video-play-btn" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M8.5 5.6v12.8c0 .8.9 1.3 1.6.9l10.2-6.4c.7-.4.7-1.4 0-1.8L10.1 4.7c-.7-.4-1.6.1-1.6.9z" />
+                  </svg>
+                </span>
+              </>
             )}
-            <span className="video-scrim" aria-hidden="true" />
             <span className="video-provider-pill">{item.hostLabel}</span>
-            <span className="video-play-btn" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M8.5 5.6v12.8c0 .8.9 1.3 1.6.9l10.2-6.4c.7-.4.7-1.4 0-1.8L10.1 4.7c-.7-.4-1.6.1-1.6.9z" />
-              </svg>
-            </span>
           </button>
         )}
 

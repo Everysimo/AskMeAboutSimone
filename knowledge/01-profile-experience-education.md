@@ -59,34 +59,50 @@ Product & Forward Deployed Engineer and technical startup Co-Founder (co-founded
 
 ## 4. Work Experience
 
-### 4.1 Commigo SRL — Co-Founder & Forward Deployed Engineer
-- **Period**: `2024-08-01` – `2026-06-13`
+### 4.1 MioCFO — Co-Creator & Lead Developer
+- **Period**: `04/2026` – `Present`
+- **Website**: https://www.miocfo.com/
+- **Summary**: Engineered a zero-to-one B2B SaaS financial advisory ("Virtual CFO") platform for SMEs and accounting firms, centralizing bank accounts, electronic invoicing, P&L statements, cashflow forecasting, and business KPIs.
+- **Key Highlights (STAR)**:
+  - **Architecture & High-Volume Ingestion**: SMEs were managing cash flow across fragmented spreadsheets, so I engineered MioCFO from zero to one with TypeScript, React 18, Vite (SWC), Tailwind CSS, shadcn/ui, Jotai, TanStack Query v5, NestJS 11, Fastify, Prisma 7, and PostgreSQL—using rate-limited background queues, DB-backed task recovery, and PostgreSQL advisory locks to parse 1,000+ financial documents (FatturaPA/Corrispettivi XML, PDFs, and images).
+  - **AI Extraction Pipeline & Reliability UX**: Complex PDF bank statements frequently broke naive LLM extraction; I built a multi-agent LangGraph and Gemini pipeline paired with Zod deterministic balance reconciliation and Langfuse tracing/evals—achieving 95% automated categorization accuracy while designing a rapid-review UX fallback for frictionless manual correction of low-confidence entries.
+  - **Product Delivery & Customer Discovery**: Working weekly with 20 active SME beta users who needed real-time P&L, cash runway forecasting, and DSO/DPO/EBITDA KPIs, I translated their feedback into immediate end-to-end iterations on our Feature-based MVVM frontend and OpenAPI-typed client.
+
+### 4.2 Commigo SRL — Founder & Lead Architect (Co-Founder & Forward Deployed Engineer)
+- **Period**: `2023-08` – `2026-06` (`2024-08-01` – `2026-06-13` SRL operations)
 - **Location**: Fisciano (SA), Italy
 - **Website**: https://www.commigo.it
-- **Context**: Co-founded B2B event-tech & real-time engagement SaaS startup — owned end-to-end product architecture, client discovery, and commercial delivery.
-- **Summary**: Co-founded Commigo SRL from zero to production, leading product engineering, B2B enterprise discovery, and real-time cloud infrastructure across 10+ enterprise clients (€30,000+ commercial revenue).
-- **Key Highlights**:
-  - Co-founded the B2B SaaS startup and led end-to-end product discovery and requirements mapping across 10+ enterprise B2B clients, turning operational needs into production deployment workflows generating €30,000+ in commercial revenue.
-  - Architected real-time WebSocket platform infrastructure on Node.js, React, and Docker and authored technical specifications (PRDs), scaling sessions to 30+ concurrent users while sustaining 99.9% uptime.
-  - Analysed live user interaction telemetry across 15+ deployment events with 500+ active users, shipping a zero-install guest join flow that cut onboarding time by 40%.
-  - Coordinated 30+ technical and executive stakeholders across recurring sprint reviews, using data-driven impact metrics to prioritise features and streamline release cadences.
+- **Context**: Co-founded B2B event-tech & digital product startup — owned end-to-end software architecture, client discovery, and commercial delivery.
+- **Summary**: Founded and led technical architecture from zero to production across enterprise B2B SaaS, multiplayer VR/AR, and WebGL products (€30,000+ commercial revenue across 10+ enterprise clients, plus €17,000+ in delivered LearningVerse and MatEditPro contracts).
+- **Key Highlights (STAR)**:
+  - **MetaClass / LearningVerse & Commigo WebSocket SaaS**: MetaClass / LearningVerse (multiplayer Meta Quest VR app, also showcased at **Maker Faire Rome**) and Commigo’s real-time WebSocket SaaS were built to bring live multi-user interaction to VR and web; I secured an €8,000 licensing contract for an EU-funded integration program (40-hour course at the University of Salerno) with low-latency C#/Unity networking syncing 100 interactable 3D objects for 20 concurrent VR users, and scaled the Node.js, React, and Docker WebSocket platform across 15+ live events (500+ active users, 99.9% uptime at 30+ concurrent users/session, 40% faster onboarding via zero-install guest join, €30,000+ revenue across 10+ enterprise clients).
+  - **MatEditPro**: Static catalog workflows were slowing down furniture clients; I led architecture and full-stack development of **MatEditPro** (€9,000), a web 3D editor built with React, Three.js, and WebGL for furniture catalog production.
 
-### 4.2 Hapgree SRL — Product & Mobile Engineer Consultant
+### 4.3 FitRats — Co-Creator & Lead Developer
+- **Period**: `01/2026` – `05/2026`
+- **Summary**: Designed and developed a zero-to-one B2B SaaS web (WebAssembly) and mobile platform for fitness professionals providing real-time client tracking, multi-week workout authoring, and analytics.
+- **Key Highlights (STAR)**:
+  - **Architecture & Domain Modeling**: Personal trainers were juggling disconnected tools for programming and client tracking, so I built FitRats from scratch in Flutter/Dart (WebAssembly & mobile) using Riverpod 3, Evolved Feature-First MVVM, GoRouter role-based guards, and OpenAPI codegen on a Dockerized Node.js and PostgreSQL backend—supporting 7 training block methodologies (`Normal`, `Super Set`, `Circuit`, `Back Off`, `Drop Set`, `AMRAP`, `EMOM`) and weighted muscle-volume analytics.
+  - **Onboarding, Offline Persistence & Iteration**: Client onboarding and workout authoring had high friction; I shipped QR/magic-link onboarding, offline draft persistence, debounced search pagination, and customizable PDF export, iterating continuously through hands-on testing calls with 10 personal trainers from concept to production.
+
+### 4.4 Hapgree SRL — Product & Mobile Engineer Consultant
+- **Website**: https://www.hapgree.com/
 - **Period**: `2024-11-23` – `2026-02-23`
 - **Location**: Italy
 - **Key Highlights**:
   - Engineered end-to-end user journeys for complex carbon accounting data, converting intricate regulatory calculations into 100+ intuitive, high-fidelity UI/UX workflows across web and mobile platforms.
   - Supervised cross-functional delivery of 3 automated data ingestion features (on-device OCR, AI receipt processing, background telemetry), cutting manual data entry time and decreasing input errors by 65%.
 
-### 4.3 University of Salerno — Research Assistant (AI & HCI)
-- **Period**: `2023-07-11` – `2025-11-30`
+### 4.5 University of Salerno — Research Associate / Research Assistant (AI & HCI)
+- **Period**: `2023-07-11` – `2025-11-30` (Research Associate `12/2024` – `11/2025`)
 - **Location**: Fisciano (SA), Italy
 - **Website**: https://www.unisa.it/
-- **Key Highlights**:
-  - Architected automated data collection and labelling pipelines using computer vision models, standardising unstructured datasets and accelerating model training cycles by 40%.
-  - Authored 10+ peer-reviewed publications on interactive systems and Human-Computer Interaction (HCI), presenting data-driven usability frameworks at top-tier A* international conferences (2 Best Paper awards).
+- **Key Highlights (STAR)**:
+  - **Cooperative AR/VR & Safety Simulations**: Our research group needed reliable multi-user spatial environments, so I engineered cooperative AR/VR platforms—including **BotanicAR** (co-located multiplayer MR experience on Meta Quest 3) and industrial safety training simulations in Unity and C#—coauthoring 5 peer-reviewed papers published at international IEEE and ACM conferences (10+ total publications across HCI/AI venues).
+  - **Modular Architecture & Data Pipelines**: Building 5 collaborative AR/VR prototypes revealed duplicated code and inconsistent datasets; I established modular C# component architectures and automated computer vision data collection & labelling pipelines, standardizing unstructured datasets and accelerating model training cycles by 40%.
+  - **HCI User Studies & Academic Standing**: While running structured HCI user studies and multi-modal usability metrics on social interaction in virtual environments, my academic standing (**4/4 GPA** / `110/110 with honours`) earned a research scholarship at **Marte Media Lab** during my Master's studies.
 
-### 4.4 Aeclanum Secondary School — Computer Science Instructor
+### 4.6 Aeclanum Secondary School — Computer Science Instructor
 - **Period**: `2023-01-07` – `2023-05-07`
 - **Location**: Mirabella Eclano (AV), Italy
 - **Key Highlights**:
@@ -99,7 +115,7 @@ Product & Forward Deployed Engineer and technical startup Co-Founder (co-founded
 ### 5.1 University of Salerno — Master's Degree (LM-18) in Computer Science
 - **Specialization**: Software Engineering & IT Management
 - **Period**: `2022-10-09` – `2024-09-27`
-- **Grade / Score**: `110/110 with honours`
+- **Grade / Score**: `110/110 with honours` (4/4 GPA; Marte Media Lab research scholarship)
 - **Website**: https://www.unisa.it/
 - **Focus & Highlights**:
   - Core Focus: Project Management (Agile / Scrum), Advanced UX/UI Usability, Distributed Systems.
@@ -111,8 +127,8 @@ Product & Forward Deployed Engineer and technical startup Co-Founder (co-founded
 - **Period**: `2024-03-01` – `2024-07-01`
 - **Website**: https://www.gla.ac.uk/
 - **Highlights**:
-  - Spearheaded in-vehicle MR game *cARdefender*; awarded Best Poster at IEEE ISMAR 2025.
-  - Conducted cross-border HCI research in an international team (with Prof. Stephen Brewster), managing stakeholder trials and user testing.
+  - Secured a competitive **Erasmus+ research traineeship grant** under the supervision of **Prof. Stephen Brewster**, publishing a peer-reviewed scientific paper and winning **Best Poster Award at IEEE ISMAR 2025**.
+  - Built **cARdefender** (in-vehicle Mixed Reality passenger game) using **Unity, C#, ZED 2 Stereo SDK, and C++ spatial mapping algorithms**, validating in-car spatial tracking and motion sickness mitigation across **20 real-world driving test sessions** inside moving vehicles.
 
 ### 5.3 University of Salerno — Bachelor's Degree (L-31) in Computer Science
 - **Period**: `2019-09-04` – `2022-09-21`
@@ -164,9 +180,10 @@ Simone has authored **10+ peer-reviewed publications** on interactive systems an
 
 ## 9. Technical Skills & Competencies
 
-- **AI & Engineering**: Python, Machine Learning, Computer Vision (YOLO), NLP, LLMs, AI Agents, OCR, Web Scraping, Data Pipelines
-- **Full-Stack & Systems**: TypeScript, JavaScript, React, Flutter, Node.js, Express, Vite, C#, Unity (AR/VR), Mixed Reality, Distributed Systems, HCI / UX Usability, Java
-- **DevOps & Solutions**: Git / GitHub, Docker, REST APIs, SQL, Puppeteer, Agentic AI Workflows, B2B Solutions Delivery, CI/CD
+- **AI & Data Pipelines**: Python, Machine Learning, LLMs / Gemini API, LangGraph, Langfuse, Ollama, AI Agents, Computer Vision (YOLO), Gaussian Splatting, Photogrammetry, NLP, OCR, Web Scraping
+- **Frontend, Mobile & 3D**: TypeScript, JavaScript, React, Flutter, Dart, Riverpod, Jotai, Zustand, Tailwind CSS, Figma, Three.js, WebGL Shaders, Unity (AR/VR), C#, C++, Mixed Reality, HCI / UX Usability, Java
+- **Backend & Databases**: Node.js, NestJS, Fastify, Flask, Express, Vite, PostgreSQL, MySQL, SQLite, Prisma, Socket.IO / WebSocket, OpenAPI, Firebase, REST APIs, Distributed Systems
+- **DevOps, Integrations & Delivery**: Docker, Puppeteer, GitHub Actions, CI/CD, Git / GitHub, Agile / Scrum, Jira, WhatsApp & Telegram APIs, Agentic AI Workflows, B2B Solutions Delivery
 
 ---
 

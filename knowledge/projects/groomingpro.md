@@ -2,9 +2,13 @@
 
 Multi-tenant full-stack operations platform for pet grooming salons (**Zampe Felici Toelettatura** / **GroomMe**): real-time interactive calendar, client and pet CRM, dynamic service duration engine, and asynchronous multi-channel notification orchestration across **WhatsApp Business Cloud API (v22.0)**, **WhatsApp Flows (E2EE)**, **Telegram Bot**, and **SMTP Email**.
 
+**Period:** `2025 – 2026`
+
 **Core Stack:** `React 18` · `TypeScript 5.8` · `Zustand 5` · `FullCalendar 6` · `Tailwind CSS 3` · `Flask 3.0` · `SQLAlchemy` · `Flask-SocketIO (Eventlet)` · `PostgreSQL 15` · `Docker Compose`
 
 **GitHub Repository:** https://github.com/Everysimo/GroomingPro
+
+**Demo Video:** [GroomingPro Demo Video](/media/projects/groomingpro/GroomigPro_Demo.mp4)
 
 ---
 

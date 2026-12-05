@@ -14,9 +14,6 @@ const BLOCKED_PORTAL_HOSTS = [
   'wellfound.com',
 ];
 
-const KNOWN_ATS_HOST_RE =
-  /(?:^|\.)(?:greenhouse\.io|lever\.co|ashbyhq\.com|workable\.com|recruitee\.com|smartrecruiters\.com|personio\.(?:de|com)|teamtailor\.com|bamboohr\.com|myworkdayjobs\.com)$/i;
-
 const ANTI_BOT_SHELL_RE =
   /\b(?:verify you are human|enable javascript and cookies to continue|just a moment\.\.\.|checking your browser|cf-chl-bypass|sign in to linkedin)\b/i;
 
@@ -304,7 +301,7 @@ function resolvePublicAtsApiUrl(parsed: URL): { provider: 'greenhouse' | 'lever'
   return null;
 }
 
-export function detectJobUrlCandidate(message: string, mode: 'chat' | 'jd_fit'): string | null {
+export function detectJobUrlCandidate(message: string, _mode: 'chat' | 'jd_fit'): string | null {
   const urlMatch = /https:\/\/[^\s<>()"']+/i.exec(message);
   if (!urlMatch) return null;
 
@@ -316,17 +313,10 @@ export function detectJobUrlCandidate(message: string, mode: 'chat' | 'jd_fit'):
     return null;
   }
 
-  const remainder = message.replace(urlMatch[0], '').trim();
-  if (mode === 'jd_fit' && remainder.length <= 140) {
-    return parsed.toString();
-  }
-
-  // In standard chat mode, auto-trigger if the visitor pasted a bare known ATS URL
-  if (remainder.length <= 80 && KNOWN_ATS_HOST_RE.test(parsed.hostname)) {
-    return parsed.toString();
-  }
-
-  return null;
+  // Any public https URL in the message triggers JD extraction, regardless of
+  // surrounding text. Downstream guards (SSRF check, blocked portals,
+  // readability) still return their 400 errors when the fetch fails.
+  return parsed.toString();
 }
 
 export async function extractJobDescriptionFromUrl(
