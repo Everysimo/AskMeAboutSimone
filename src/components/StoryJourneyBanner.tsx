@@ -237,7 +237,7 @@ export default function StoryJourneyBanner({
                     src={step.image}
                     alt={isClone ? '' : (step.alt ?? step.title)}
                     className="story-photo"
-                    loading="eager"
+                    loading={isClone ? 'lazy' : 'eager'}
                     decoding="async"
                   />
                 </button>

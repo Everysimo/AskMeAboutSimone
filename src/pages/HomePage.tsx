@@ -2,7 +2,7 @@ import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
-import { type RefObject, useRef } from 'react';
+import { type RefObject, useEffect, useRef } from 'react';
 import SimoneModelViewer from '../components/SimoneModelViewer';
 import StoryJourneyBanner from '../components/StoryJourneyBanner';
 import { PROFILE } from '../content/profile';
@@ -61,6 +61,46 @@ function getHomePreviewMedia(
   return null;
 }
 
+function ViewportVideo({ src }: { src: string }) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const el = videoRef.current;
+    if (!el) return;
+    if (!('IntersectionObserver' in window)) {
+      el.preload = 'metadata';
+      void el.play().catch(() => {});
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          if (el.preload === 'none') el.preload = 'metadata';
+          void el.play().catch(() => {});
+        } else {
+          el.pause();
+        }
+      },
+      { rootMargin: '200px' },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [src]);
+
+  return (
+    <video
+      ref={videoRef}
+      className="home-loop-video"
+      src={src}
+      loop
+      muted
+      playsInline
+      preload="none"
+    />
+  );
+}
+
 function HomeProjectCard({
   project,
   lang,
@@ -108,15 +148,7 @@ function HomeProjectCard({
               tabIndex={-1}
             />
           ) : (
-            <video
-              className="home-loop-video"
-              src={previewMedia.url}
-              autoPlay
-              loop
-              muted
-              playsInline
-              preload="metadata"
-            />
+            <ViewportVideo src={previewMedia.url} />
           )}
           <span className="home-media-pill">
             {previewMedia.kind === 'youtube' ? 'YouTube' : 'Live Loop'}
