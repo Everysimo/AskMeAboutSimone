@@ -90,7 +90,7 @@ export default function ProjectDetailPage({ project, lang, onAsk }: ProjectDetai
   return (
     <article ref={pageRef} className="editorial-page project-detail-page">
       <div className="detail-top-bar reveal">
-        <a href="#/projects" className="detail-back-link">
+        <a href="/projects" className="detail-back-link">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path
               d="M19 12H5m0 0l6-6m-6 6l6 6"

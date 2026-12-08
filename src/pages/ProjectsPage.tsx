@@ -272,7 +272,7 @@ function ProjectRow({
 
             <div className="project-row__corner-actions">
               <a
-                href={`#/projects/${project.id}`}
+                href={`/projects/${project.id}`}
                 className="project-row__explore-btn"
                 data-tooltip={t.projects.openProject}
                 aria-label={`${t.projects.openProject}: ${project.title}`}
@@ -359,7 +359,7 @@ function ProjectRow({
           )}
 
           <div className="project-detail__actions">
-            <a href={`#/projects/${project.id}`} className="page-btn page-btn--primary">
+            <a href={`/projects/${project.id}`} className="page-btn page-btn--primary">
               {t.projects.openProject} →
             </a>
             <button

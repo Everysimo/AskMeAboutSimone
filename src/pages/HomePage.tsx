@@ -108,7 +108,7 @@ function HomeProjectCard({
     >
       {previewMedia ? (
         <a
-          href={`#/projects/${project.id}`}
+          href={`/projects/${project.id}`}
           className={`home-project-card__media ${portrait ? 'home-project-card__media--portrait' : ''}`}
           aria-label={`${t.home.openDetail}: ${project.title}`}
         >
@@ -132,7 +132,7 @@ function HomeProjectCard({
         </div>
       ) : (
         <a
-          href={`#/projects/${project.id}`}
+          href={`/projects/${project.id}`}
           className="home-project-card__media"
           aria-label={`${t.home.openDetail}: ${project.title}`}
         >
@@ -159,7 +159,7 @@ function HomeProjectCard({
           <div>
             {project.period && <span className="project-row__period">{project.period}</span>}
             <h3 className="home-project-card__title">
-              <a href={`#/projects/${project.id}`} className="home-project-card__title-link">
+              <a href={`/projects/${project.id}`} className="home-project-card__title-link">
                 {project.title}
               </a>
             </h3>
@@ -183,7 +183,7 @@ function HomeProjectCard({
               </svg>
             </button>
             <a
-              href={`#/projects/${project.id}`}
+              href={`/projects/${project.id}`}
               className="home-open-pill"
               aria-label={`${t.home.openDetail}: ${project.title}`}
             >
@@ -473,11 +473,11 @@ export default function HomePage({ lang, onAsk, onAskStory, onAskProject, scroll
             ))}
           </div>
           <div className="home-hero-actions home-hero-reveal">
-            <a href="#/projects" className="home-cta home-cta--primary">
+            <a href="/projects" className="home-cta home-cta--primary">
               <span>{t.home.exploreProjects}</span>
               <span className="home-cta__arrow" aria-hidden="true">→</span>
             </a>
-            <a href="#/cv" className="home-cta home-cta--glass">
+            <a href="/cv" className="home-cta home-cta--glass">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <path
                   d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"
@@ -566,7 +566,7 @@ export default function HomePage({ lang, onAsk, onAskStory, onAskProject, scroll
             <h2 className="home-section__title">{t.home.credentialsTitle}</h2>
             <p className="home-section__sub">{t.home.credentialsSub}</p>
           </div>
-          <a href="#/cv" className="home-open-pill home-section__cta">
+          <a href="/cv" className="home-open-pill home-section__cta">
             <span>{t.home.viewFullCv}</span>
             <span aria-hidden="true">→</span>
           </a>
@@ -597,7 +597,7 @@ export default function HomePage({ lang, onAsk, onAskStory, onAskProject, scroll
               ))}
             </ul>
             <div className="home-cv-cta">
-              <a href="#/cv" className="home-open-pill">
+              <a href="/cv" className="home-open-pill">
                 <span>{t.home.viewFullCv}</span>
                 <span aria-hidden="true">→</span>
               </a>
@@ -626,7 +626,7 @@ export default function HomePage({ lang, onAsk, onAskStory, onAskProject, scroll
               ))}
             </div>
             <div className="home-cv-cta">
-              <a href="#/cv" className="home-open-pill">
+              <a href="/cv" className="home-open-pill">
                 <span>{t.home.viewFullCv}</span>
                 <span aria-hidden="true">→</span>
               </a>

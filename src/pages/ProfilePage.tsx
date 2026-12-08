@@ -164,7 +164,7 @@ export default function ProfilePage({ lang, onAsk }: ProfilePageProps) {
                       const proj = PROJECTS.find((item) => item.id === pid);
                       if (!proj) return null;
                       return (
-                        <a key={pid} href={`#/projects/${pid}`} className="exp-project-pill">
+                        <a key={pid} href={`/projects/${pid}`} className="exp-project-pill">
                           <span>{proj.title}</span>
                           <span aria-hidden="true">→</span>
                         </a>
@@ -180,7 +180,7 @@ export default function ProfilePage({ lang, onAsk }: ProfilePageProps) {
 
       <section className="editorial-section reveal">
         <h2 className="editorial-label">
-          <a href="#/projects" className="editorial-label-link">
+          <a href="/projects" className="editorial-label-link">
             <span>{t.projects.title}</span>
             <span aria-hidden="true">→</span>
           </a>
@@ -189,7 +189,7 @@ export default function ProfilePage({ lang, onAsk }: ProfilePageProps) {
           <ul className="profile-projects-list">
             {PROJECTS.slice(0, 5).map((proj) => (
               <li key={proj.id} className="profile-project-item">
-                <a href={`#/projects/${proj.id}`} className="profile-project-link">
+                <a href={`/projects/${proj.id}`} className="profile-project-link">
                   <div className="profile-project-head">
                     <span className="profile-project-title">{proj.title}</span>
                     {proj.period && <span className="muted-meta">{proj.period}</span>}
@@ -200,7 +200,7 @@ export default function ProfilePage({ lang, onAsk }: ProfilePageProps) {
             ))}
           </ul>
           <div className="profile-projects-more">
-            <a href="#/projects" className="page-btn page-btn--secondary">
+            <a href="/projects" className="page-btn page-btn--secondary">
               {t.projects.viewAllProjects} →
             </a>
           </div>
@@ -237,7 +237,7 @@ export default function ProfilePage({ lang, onAsk }: ProfilePageProps) {
                   if (!proj) return null;
                   return (
                     <div className="exp-project-links">
-                      <a href={`#/projects/${proj.id}`} className="exp-project-pill">
+                      <a href={`/projects/${proj.id}`} className="exp-project-pill">
                         <span>{proj.title}</span>
                         <span aria-hidden="true">→</span>
                       </a>
@@ -282,7 +282,7 @@ export default function ProfilePage({ lang, onAsk }: ProfilePageProps) {
                   const proj = PROJECTS.find((item) => item.id === pub.projectId);
                   if (!proj) return null;
                   return (
-                    <a href={`#/projects/${proj.id}`} className="exp-project-pill pub-project-pill">
+                    <a href={`/projects/${proj.id}`} className="exp-project-pill pub-project-pill">
                       <span>{proj.title}</span>
                       <span aria-hidden="true">→</span>
                     </a>

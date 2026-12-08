@@ -14,10 +14,10 @@ export interface SidebarProps {
 }
 
 const NAV_ITEMS: Array<{ route: Route; href: string }> = [
-  { route: 'home', href: '#/' },
-  { route: 'projects', href: '#/projects' },
-  { route: 'cv', href: '#/cv' },
-  { route: 'chat', href: '#/chat' },
+  { route: 'home', href: '/' },
+  { route: 'projects', href: '/projects' },
+  { route: 'cv', href: '/cv' },
+  { route: 'chat', href: '/chat' },
 ];
 
 function NavIcon({ route }: { route: Route }) {
@@ -382,7 +382,7 @@ export default function Sidebar({ lang, route, onLang, contactMailto }: SidebarP
         </div>
 
         <div className="sidebar-brand">
-          <a href="#/" className="sidebar-brand__link">
+          <a href="/" className="sidebar-brand__link">
             <img src="/media/Logos/LogoSimoneSpera.svg" alt="" className="brand-logo" aria-hidden="true" />
             <div>
               <div className="sidebar-brand__name">Simone Spera</div>
@@ -433,7 +433,7 @@ export default function Sidebar({ lang, route, onLang, contactMailto }: SidebarP
             </svg>
           </button>
 
-          <a href="#/" className="topbar-title">
+          <a href="/" className="topbar-title">
             Simone Spera
           </a>
 

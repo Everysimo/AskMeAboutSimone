@@ -99,7 +99,7 @@ export const UI_COPY = {
           subtitle: 'MetaClass / LearningVerse',
           image: '/media/MyStory/Startup.jpeg',
           alt: 'Commigo EduTech startup team at Maker Faire Rome with MetaClass LearningVerse',
-          href: '#/projects/metaclass-vr',
+          href: '/projects/metaclass-vr',
         },
         {
           id: 'msc',
@@ -308,7 +308,7 @@ export const UI_COPY = {
           subtitle: 'MetaClass / LearningVerse',
           image: '/media/MyStory/Startup.jpeg',
           alt: 'Il team Commigo EduTech Startup al Maker Faire Rome con MetaClass LearningVerse',
-          href: '#/projects/metaclass-vr',
+          href: '/projects/metaclass-vr',
         },
         {
           id: 'msc',

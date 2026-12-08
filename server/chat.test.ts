@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, mkdtempSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
@@ -896,4 +896,41 @@ test('reply language follows the message language, not the client lang preferenc
   });
   assert.equal(res.status, 200);
   assert.match(capturedPrompt, /The default language is English/);
+});
+
+test('SEO assets (index.html, robots.txt, sitemap.xml, vercel.json) are valid and cover all projects', () => {
+  const rootDir = process.cwd();
+  const html = readFileSync(path.join(rootDir, 'index.html'), 'utf8');
+  assert.match(html, /<title>Simone Spera/);
+  assert.match(html, /<link rel="canonical" href="https:\/\/simonespera\.eu\/" \/>/);
+
+  const ldMatch = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html);
+  assert.ok(ldMatch, 'Missing JSON-LD script in index.html');
+  const jsonLd = JSON.parse(ldMatch[1]) as { '@type': string; name: string; url: string; sameAs: string[] };
+  assert.equal(jsonLd['@type'], 'Person');
+  assert.equal(jsonLd.name, 'Simone Spera');
+  assert.equal(jsonLd.url, 'https://simonespera.eu/');
+  assert.ok(jsonLd.sameAs.some((u) => u.includes('linkedin.com/in/simone-spera')));
+
+  const robots = readFileSync(path.join(rootDir, 'public/robots.txt'), 'utf8');
+  assert.match(robots, /Sitemap:\s*https:\/\/simonespera\.eu\/sitemap\.xml/);
+
+  const sitemap = readFileSync(path.join(rootDir, 'public/sitemap.xml'), 'utf8');
+  for (const required of ['/', '/cv', '/projects', '/Simone_Spera_CV.pdf']) {
+    assert.ok(sitemap.includes(`<loc>https://simonespera.eu${required}</loc>`), `Missing ${required} in sitemap`);
+  }
+  for (const project of PROJECTS) {
+    assert.ok(
+      sitemap.includes(`<loc>https://simonespera.eu/projects/${project.id}</loc>`),
+      `Missing project ${project.id} in sitemap`,
+    );
+  }
+
+  const vercelConfig = JSON.parse(readFileSync(path.join(rootDir, 'vercel.json'), 'utf8')) as {
+    rewrites?: Array<{ source: string; destination: string }>;
+  };
+  assert.ok(
+    vercelConfig.rewrites?.some((r) => r.destination === '/index.html'),
+    'Missing SPA rewrite in vercel.json',
+  );
 });

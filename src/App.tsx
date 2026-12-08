@@ -9,6 +9,7 @@ import { getAnalyticsRoutePath, slugifySegment, trackSignal } from './analytics'
 import ChatPanel from './components/ChatPanel';
 import RecruiterNudge from './components/RecruiterNudge';
 import Sidebar, { type Route } from './components/Sidebar';
+import { PROFILE } from './content/profile';
 import { PROJECTS, type Project } from './content/projects';
 import { normalizeLocale, UI_COPY, type Locale } from './i18n';
 import HomePage from './pages/HomePage';
@@ -20,6 +21,9 @@ gsap.registerPlugin(useGSAP, Flip, SplitText);
 
 type ThemePreset = 'violet' | 'teal' | 'emerald' | 'amber' | 'slate';
 
+const SITE_ORIGIN = 'https://simonespera.eu';
+const DEFAULT_META_DESCRIPTION =
+  'Simone Spera — Product & Forward Deployed Engineer. Co-founder of Commigo SRL, MSc Computer Science (110/110 cum laude), IEEE VR & ISMAR researcher. Interactive CV, AI projects, and case studies.';
 const LANG_STORAGE_KEY = 'simone-lang';
 const RECRUITER_NUDGE_DISMISSED_KEY = 'simone-recruiter-nudge-dismissed';
 const VALID_THEMES = new Set<ThemePreset>(['violet', 'teal', 'emerald', 'amber', 'slate']);
@@ -32,8 +36,8 @@ function isRecruiterNudgeDismissed(): boolean {
   }
 }
 
-function parseHash(hash: string): { route: Route; projectId?: string } {
-  const clean = hash.replace(/^#\/?/, '').split('?')[0].toLowerCase();
+function parseRoutePath(rawPath: string): { route: Route; projectId?: string } {
+  const clean = rawPath.replace(/^[#/]+/, '').split('?')[0].replace(/\/+$/, '').toLowerCase();
   if (clean === 'chat') return { route: 'chat' };
   if (clean === 'cv' || clean === 'profile') return { route: 'cv' };
   if (clean === 'projects') return { route: 'projects' };
@@ -43,6 +47,37 @@ function parseHash(hash: string): { route: Route; projectId?: string } {
   }
   return { route: 'home' };
 }
+
+function buildCanonicalPath(route: Route, projectId?: string): string {
+  if (route === 'home') return '/';
+  if (route === 'projects' && projectId) return `/projects/${projectId}`;
+  return `/${route}`;
+}
+
+function resolveLegacyHashUrl(search: string, hash: string): string | null {
+  if (!hash.startsWith('#/')) return null;
+  const [rawHashPath, rawHashQuery = ''] = hash.slice(1).split('?');
+  const parsed = parseRoutePath(rawHashPath);
+  const cleanPath = buildCanonicalPath(parsed.route, parsed.projectId);
+  const merged = new URLSearchParams(search);
+  if (rawHashQuery) {
+    for (const [key, val] of new URLSearchParams(rawHashQuery).entries()) {
+      if (!merged.has(key)) merged.set(key, val);
+    }
+  }
+  const qs = merged.toString();
+  return qs ? `${cleanPath}?${qs}` : cleanPath;
+}
+
+function normalizeLegacyHashLocation(): void {
+  if (typeof window === 'undefined') return;
+  const normalized = resolveLegacyHashUrl(window.location.search, window.location.hash);
+  if (normalized) {
+    window.history.replaceState(null, '', normalized);
+  }
+}
+
+normalizeLegacyHashLocation();
 
 function sanitizeUrlParam(raw: string | null, maxLen: number): string | undefined {
   if (!raw) return undefined;
@@ -99,7 +134,7 @@ function buildPrefilledContactMailto(company?: string, role?: string): string {
 export default function App() {
   const [lang, setLang] = useState<Locale>(resolveInitialLocale);
   const [navState, setNavState] = useState<{ route: Route; projectId?: string }>(() =>
-    parseHash(window.location.hash),
+    parseRoutePath(window.location.pathname),
   );
   const route = navState.route;
   const projectId = navState.projectId;
@@ -133,36 +168,129 @@ export default function App() {
     [visitorContext.company, visitorContext.role],
   );
 
+  const selectedProject = projectId ? PROJECTS.find((p) => p.id === projectId) : undefined;
+
   useEffect(() => {
     document.documentElement.lang = lang;
-    document.title = visitorContext.company
-      ? t.companyPageTitle(visitorContext.company)
-      : t.pageTitle;
-  }, [lang, t, visitorContext.company]);
 
-  useEffect(() => {
-    function handleHashChange() {
-      const next = parseHash(window.location.hash);
-      const isDesktop = window.matchMedia('(min-width: 900px)').matches;
-      if (!isDesktop && next.route !== 'chat') {
-        setDockOpen(false);
+    let pageTitle = visitorContext.company
+      ? t.companyPageTitle(visitorContext.company)
+      : `${t.pageTitle} — ${t.subtitle}`;
+    let pageDescription = DEFAULT_META_DESCRIPTION;
+
+    if (!visitorContext.company) {
+      if (route === 'cv') {
+        pageTitle = `Simone Spera — ${t.nav.cv}`;
+        pageDescription = PROFILE[lang].summary;
+      } else if (route === 'projects' && selectedProject) {
+        pageTitle = `${selectedProject.title} — Simone Spera`;
+        pageDescription = selectedProject.copy[lang].summary;
+      } else if (route === 'projects') {
+        pageTitle = `${t.projects.title} — Simone Spera`;
+      } else if (route === 'chat') {
+        pageTitle = `${t.nav.chat} — Simone Spera`;
       }
-      // Skip Flip when transitioning to/from full-screen chat to avoid locking fixed dock & newly mounted .page-scroll
-      const currentlyChat = stageRef.current?.getAttribute('data-route') === 'chat';
-      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const shell = stageRef.current?.querySelector<HTMLElement>('.chat-shell');
-      const currentlyVisible = Boolean(shell && shell.style.display !== 'none');
-      if (!reduced && !currentlyChat && next.route !== 'chat' && currentlyVisible && isDesktop) {
-        pendingFlipRef.current = Flip.getState(shell!);
-      } else {
-        pendingFlipRef.current = null;
-      }
-      setNavState(next);
     }
 
-    window.addEventListener('hashchange', handleHashChange);
-    return () => window.removeEventListener('hashchange', handleHashChange);
+    document.title = pageTitle;
+
+    const canonicalPath = buildCanonicalPath(route, selectedProject?.id);
+    const canonicalEl = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (canonicalEl) {
+      canonicalEl.href = `${SITE_ORIGIN}${canonicalPath}`;
+    }
+
+    const descEl = document.querySelector<HTMLMetaElement>('meta[name="description"]');
+    if (descEl) {
+      descEl.content = pageDescription;
+    }
+
+    const robotsEl = document.querySelector<HTMLMetaElement>('meta[name="robots"]');
+    if (robotsEl) {
+      robotsEl.content = visitorContext.company || visitorContext.ref ? 'noindex, nofollow' : 'index, follow';
+    }
+  }, [lang, route, selectedProject, t, visitorContext.company, visitorContext.ref]);
+
+  const applyRouteTransition = useCallback((next: { route: Route; projectId?: string }) => {
+    const isDesktop = window.matchMedia('(min-width: 900px)').matches;
+    if (!isDesktop && next.route !== 'chat') {
+      setDockOpen(false);
+    }
+    // Skip Flip when transitioning to/from full-screen chat to avoid locking fixed dock & newly mounted .page-scroll
+    const currentlyChat = stageRef.current?.getAttribute('data-route') === 'chat';
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const shell = stageRef.current?.querySelector<HTMLElement>('.chat-shell');
+    const currentlyVisible = Boolean(shell && shell.style.display !== 'none');
+    if (!reduced && !currentlyChat && next.route !== 'chat' && currentlyVisible && isDesktop) {
+      pendingFlipRef.current = Flip.getState(shell!);
+    } else {
+      pendingFlipRef.current = null;
+    }
+    setNavState(next);
   }, []);
+
+  const navigateTo = useCallback(
+    (targetPathWithSearch: string) => {
+      const next = parseRoutePath(targetPathWithSearch);
+      const current = `${window.location.pathname}${window.location.search}`;
+      if (targetPathWithSearch !== current) {
+        window.history.pushState(null, '', targetPathWithSearch);
+      }
+      applyRouteTransition(next);
+    },
+    [applyRouteTransition],
+  );
+
+  useEffect(() => {
+    function handlePopState() {
+      normalizeLegacyHashLocation();
+      applyRouteTransition(parseRoutePath(window.location.pathname));
+    }
+
+    function handleHashChange() {
+      const normalized = resolveLegacyHashUrl(window.location.search, window.location.hash);
+      if (normalized) {
+        window.history.replaceState(null, '', normalized);
+        applyRouteTransition(parseRoutePath(normalized));
+      }
+    }
+
+    function handleDocumentClick(e: MouseEvent) {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) {
+        return;
+      }
+      const target = e.target as HTMLElement | null;
+      const anchor = target?.closest<HTMLAnchorElement>('a[href]');
+      if (!anchor || anchor.hasAttribute('download')) return;
+      if (anchor.target && anchor.target !== '_self') return;
+
+      const rawHref = anchor.getAttribute('href');
+      if (!rawHref || rawHref.startsWith('#')) return;
+
+      const url = new URL(anchor.href, window.location.origin);
+      if (url.origin !== window.location.origin) return;
+      if (
+        url.pathname.startsWith('/api/') ||
+        url.pathname.startsWith('/media/') ||
+        /\.[a-z0-9]+$/i.test(url.pathname)
+      ) {
+        return;
+      }
+
+      e.preventDefault();
+      const search = url.search || window.location.search;
+      navigateTo(`${url.pathname}${search}`);
+    }
+
+    window.addEventListener('popstate', handlePopState);
+    window.addEventListener('hashchange', handleHashChange);
+    document.addEventListener('click', handleDocumentClick);
+    return () => {
+      window.removeEventListener('popstate', handlePopState);
+      window.removeEventListener('hashchange', handleHashChange);
+      document.removeEventListener('click', handleDocumentClick);
+    };
+  }, [applyRouteTransition, navigateTo]);
 
   useLayoutEffect(() => {
     pageScrollRef.current?.scrollTo({ top: 0 });
@@ -256,8 +384,8 @@ export default function App() {
 
   const handleExpandChat = useCallback(() => {
     trackSignal('chat_opened', { source: 'expand' }, { route: '/_f/chat/expand', path: '/_f/chat/expand' });
-    window.location.hash = '#/chat';
-  }, []);
+    navigateTo(`/chat${window.location.search}`);
+  }, [navigateTo]);
 
   const dismissRecruiterNudge = useCallback(() => {
     trackSignal('recruiter_nudge', { action: 'dismiss', surface: dockOpen ? 'composer' : 'fab' });
@@ -321,7 +449,6 @@ export default function App() {
     );
   }, [visitorContext.company, visitorContext.ref]);
 
-  const selectedProject = projectId ? PROJECTS.find((p) => p.id === projectId) : undefined;
   const analyticsTarget = getAnalyticsRoutePath(
     route,
     route === 'projects' ? (selectedProject?.id ?? undefined) : undefined,

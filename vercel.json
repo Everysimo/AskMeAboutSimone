@@ -3,16 +3,22 @@
     "api/chat.ts": {
       "includeFiles": "knowledge/**"
     }
-},
-"headers": [
-  {
-    "source": "/media/(.*)",
-    "headers": [
-      {
-        "key": "Cache-Control",
-        "value": "public, max-age=604800, stale-while-revalidate=2592000"
-      }
-    ]
-  }
-]
+  },
+  "rewrites": [
+    {
+      "source": "/((?!api/|assets/|media/|robots\\.txt$|sitemap\\.xml$|Simone_Spera_CV\\.pdf$|favicon\\.).*)",
+      "destination": "/index.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/media/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800, stale-while-revalidate=2592000"
+        }
+      ]
+    }
+  ]
 }
