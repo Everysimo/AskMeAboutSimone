@@ -1,4 +1,5 @@
 import { Analytics } from '@vercel/analytics/react';
+import { SpeedInsights } from '@vercel/speed-insights/react';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import { Flip } from 'gsap/Flip';
@@ -391,6 +392,7 @@ export default function App() {
         />
       </div>
       <Analytics route={analyticsTarget.route} path={analyticsTarget.path} />
+      <SpeedInsights />
     </div>
   );
 }
