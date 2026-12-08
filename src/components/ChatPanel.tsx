@@ -8,6 +8,7 @@ import {
   type DragEvent,
   type KeyboardEvent,
 } from 'react';
+import { slugifySegment, trackSignal } from '../analytics';
 import type { Project } from '../content/projects';
 import { formatMessage } from '../formatMessage';
 import { UI_COPY, type Locale } from '../i18n';
@@ -15,6 +16,7 @@ import { formatPlainTextForClipboard } from '../mediaParser';
 import GlassSurface from './GlassSurface';
 
 export type ChatMode = 'chat' | 'jd_fit';
+type PromptSource = 'typed' | 'starter' | 'followup' | 'quick' | 'recruiter' | 'pdf' | 'retry';
 
 export interface VisitorContext {
   ref?: string;
@@ -81,6 +83,7 @@ function CopyReplyButton({ content, lang }: { content: string; lang: Locale }) {
     try {
       await navigator.clipboard.writeText(formatPlainTextForClipboard(content));
       setCopied(true);
+      trackSignal('chat_reply_copied', { lang }, { route: '/_f/chat/copy-reply', path: '/_f/chat/copy-reply' });
       if (timerRef.current !== null) window.clearTimeout(timerRef.current);
       timerRef.current = window.setTimeout(() => setCopied(false), 1600);
     } catch {
@@ -315,9 +318,14 @@ export default function ChatPanel({
     el.style.height = `${Math.min(el.scrollHeight, maxHeight)}px`;
   }, [input, jdMode, variant, open]);
 
-  function activateJdMode() {
+  function activateJdMode(method: 'chip' | 'recruiter' = 'chip') {
     onClearProject();
     setJdMode(true);
+    trackSignal(
+      'jd_input_started',
+      { method },
+      { route: '/_f/jd/[method]', path: `/_f/jd/${method}` },
+    );
     window.requestAnimationFrame(() => textareaRef.current?.focus());
   }
 
@@ -326,6 +334,7 @@ export default function ChatPanel({
     appendUserMessage = true,
     explicitMode?: ChatMode,
     pdfPayload?: { fileName: string; base64: string },
+    promptSource: PromptSource = 'typed',
   ) {
     const text = rawText.trim();
     if ((!text && !pdfPayload) || loading) return;
@@ -334,7 +343,18 @@ export default function ChatPanel({
       ? 'jd_fit'
       : (explicitMode ?? (jdMode ? 'jd_fit' : 'chat'));
     const activeProject = activeMode === 'chat' ? attachedProject : null;
+    const isFirstTurn = messages.length === 0;
+    const effectiveSource: PromptSource = appendUserMessage ? promptSource : 'retry';
     const userMsgId = `${Date.now()}-u`;
+
+    trackSignal(
+      'chat_prompt_sent',
+      { mode: activeMode, source: effectiveSource },
+      { route: '/_f/chat/sent/[mode]', path: `/_f/chat/sent/${activeMode}` },
+    );
+    if (activeProject) {
+      trackSignal('project_chat_prompt', { projectId: activeProject.id });
+    }
 
     setErrorText(null);
     setLastFailedReq(null);
@@ -389,10 +409,21 @@ export default function ChatPanel({
         error?: string;
       };
       if (!res.ok || !data.reply) {
+        trackSignal(
+          'chat_error',
+          { mode: activeMode, kind: 'api' },
+          { route: '/_f/chat/error/[kind]', path: '/_f/chat/error/api' },
+        );
         setErrorText(data.error || t.genericError);
         setLastFailedReq({ text, mode: activeMode, jdPdfBase64: pdfPayload?.base64 });
         return;
       }
+
+      trackSignal(
+        'chat_reply_ok',
+        { mode: activeMode, turn: isFirstTurn ? 'first' : 'multi' },
+        { route: '/_f/chat/reply/[mode]', path: `/_f/chat/reply/${activeMode}` },
+      );
 
       if (variant === 'dock' && !open) {
         setHasUnread(true);
@@ -417,6 +448,11 @@ export default function ChatPanel({
         ];
       });
     } catch {
+      trackSignal(
+        'chat_error',
+        { mode: activeMode, kind: 'network' },
+        { route: '/_f/chat/error/[kind]', path: '/_f/chat/error/network' },
+      );
       setErrorText(t.networkError);
       setLastFailedReq({ text, mode: activeMode, jdPdfBase64: pdfPayload?.base64 });
     } finally {
@@ -424,23 +460,44 @@ export default function ChatPanel({
     }
   }
 
-  async function processPdfFile(file: File) {
+  async function processPdfFile(file: File, via: 'picker' | 'drop') {
     if (loading) return;
+    const method = via === 'drop' ? 'pdf_drop' : 'pdf_picker';
+    trackSignal(
+      'jd_input_started',
+      { method },
+      { route: '/_f/jd/[method]', path: `/_f/jd/${slugifySegment(method)}` },
+    );
     const isPdf =
       file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
     if (!isPdf) {
+      trackSignal(
+        'chat_error',
+        { mode: 'jd_fit', kind: 'pdf' },
+        { route: '/_f/chat/error/[kind]', path: '/_f/chat/error/pdf' },
+      );
       setErrorText(t.pdfTypeError);
       return;
     }
     if (file.size > MAX_PDF_BYTES) {
+      trackSignal(
+        'chat_error',
+        { mode: 'jd_fit', kind: 'pdf' },
+        { route: '/_f/chat/error/[kind]', path: '/_f/chat/error/pdf' },
+      );
       setErrorText(t.pdfSizeError);
       return;
     }
     onClearProject();
     try {
       const base64 = await readFileAsBase64(file);
-      await submitPrompt(file.name, true, 'jd_fit', { fileName: file.name, base64 });
+      await submitPrompt(file.name, true, 'jd_fit', { fileName: file.name, base64 }, 'pdf');
     } catch {
+      trackSignal(
+        'chat_error',
+        { mode: 'jd_fit', kind: 'pdf' },
+        { route: '/_f/chat/error/[kind]', path: '/_f/chat/error/pdf' },
+      );
       setErrorText(t.pdfTypeError);
     }
   }
@@ -448,7 +505,7 @@ export default function ChatPanel({
   function handlePdfInputChange(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     e.target.value = '';
-    if (file) void processPdfFile(file);
+    if (file) void processPdfFile(file, 'picker');
   }
 
   function handleShellDragOver(e: DragEvent<HTMLElement>) {
@@ -467,7 +524,7 @@ export default function ChatPanel({
     e.preventDefault();
     setDraggingPdf(false);
     const file = e.dataTransfer.files?.[0];
-    if (file) void processPdfFile(file);
+    if (file) void processPdfFile(file, 'drop');
   }
 
   function handleKeyDown(e: KeyboardEvent<HTMLTextAreaElement>) {
@@ -632,7 +689,7 @@ export default function ChatPanel({
                     key={prompt}
                     type="button"
                     className="prompt-chip"
-                    onClick={() => void submitPrompt(prompt, true, 'chat')}
+                    onClick={() => void submitPrompt(prompt, true, 'chat', undefined, 'starter')}
                   >
                     {prompt}
                   </button>
@@ -640,7 +697,7 @@ export default function ChatPanel({
                 <button
                   type="button"
                   className="prompt-chip prompt-chip--jd"
-                  onClick={activateJdMode}
+                  onClick={() => activateJdMode('chip')}
                 >
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                     <path
@@ -692,12 +749,19 @@ export default function ChatPanel({
                   )}
                   {showFollowUps && (
                     <div className="followup-grid" role="group" aria-label={t.followupAria}>
-                      {msg.suggestions!.map((suggestion) => (
+                      {msg.suggestions!.map((suggestion, sIdx) => (
                         <button
                           key={suggestion}
                           type="button"
                           className="followup-card"
-                          onClick={() => void submitPrompt(suggestion, true, 'chat')}
+                          onClick={() => {
+                            trackSignal(
+                              'chat_followup_clicked',
+                              { index: sIdx + 1 },
+                              { route: '/_f/chat/followup', path: '/_f/chat/followup' },
+                            );
+                            void submitPrompt(suggestion, true, 'chat', undefined, 'followup');
+                          }}
                         >
                           <span className="followup-card__text">{suggestion}</span>
                           <span className="followup-card__arrow" aria-hidden="true">
@@ -785,8 +849,13 @@ export default function ChatPanel({
                 type="button"
                 className="recruiter-card recruiter-card--jd"
                 onClick={() => {
+                  trackSignal(
+                    'recruiter_card_clicked',
+                    { card: 'jd' },
+                    { route: '/_f/recruiter/[card]', path: '/_f/recruiter/jd' },
+                  );
                   onCloseRecruiter();
-                  activateJdMode();
+                  activateJdMode('recruiter');
                 }}
               >
                 <div className="recruiter-card__top">
@@ -801,8 +870,13 @@ export default function ChatPanel({
                 className="recruiter-card"
                 disabled={loading}
                 onClick={() => {
+                  trackSignal(
+                    'recruiter_card_clicked',
+                    { card: 'hire' },
+                    { route: '/_f/recruiter/[card]', path: '/_f/recruiter/hire' },
+                  );
                   onCloseRecruiter();
-                  void submitPrompt(t.recruiter.hirePrompt, true, 'chat');
+                  void submitPrompt(t.recruiter.hirePrompt, true, 'chat', undefined, 'recruiter');
                 }}
               >
                 <div className="recruiter-card__top">
@@ -818,8 +892,13 @@ export default function ChatPanel({
                 className="recruiter-card recruiter-card--playful"
                 disabled={loading}
                 onClick={() => {
+                  trackSignal(
+                    'recruiter_card_clicked',
+                    { card: 'no_hire' },
+                    { route: '/_f/recruiter/[card]', path: '/_f/recruiter/no_hire' },
+                  );
                   onCloseRecruiter();
-                  void submitPrompt(t.recruiter.noHirePrompt, true, 'chat');
+                  void submitPrompt(t.recruiter.noHirePrompt, true, 'chat', undefined, 'recruiter');
                 }}
               >
                 <div className="recruiter-card__top">
@@ -935,7 +1014,7 @@ export default function ChatPanel({
                       key={q}
                       type="button"
                       className="quick-prompt-pill"
-                      onClick={() => void submitPrompt(q, true, 'chat')}
+                      onClick={() => void submitPrompt(q, true, 'chat', undefined, 'quick')}
                       disabled={loading}
                     >
                       {q}
@@ -968,7 +1047,14 @@ export default function ChatPanel({
                 onClick={() => {
                   setJdMode((prev) => {
                     const next = !prev;
-                    if (next) onClearProject();
+                    if (next) {
+                      onClearProject();
+                      trackSignal(
+                        'jd_input_started',
+                        { method: 'toggle' },
+                        { route: '/_f/jd/[method]', path: '/_f/jd/toggle' },
+                      );
+                    }
                     if (!next && input.length > NORMAL_MAX_CHARS) {
                       setInput((val) => val.slice(0, NORMAL_MAX_CHARS));
                     }

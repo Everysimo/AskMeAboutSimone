@@ -2,6 +2,7 @@ import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import { SplitText } from 'gsap/SplitText';
 import { useRef } from 'react';
+import { trackSignal } from '../analytics';
 import { PROFILE } from '../content/profile';
 import { PROJECTS, type Project } from '../content/projects';
 import { UI_COPY, type Locale } from '../i18n';
@@ -96,6 +97,13 @@ export default function ProfilePage({ lang, onAsk }: ProfilePageProps) {
             href="/Simone_Spera_CV.pdf"
             download="Simone_Spera_CV.pdf"
             className="page-btn page-btn--primary"
+            onClick={() =>
+              trackSignal(
+                'cv_downloaded',
+                { from: 'profile' },
+                { route: '/_f/cv-download', path: '/_f/cv-download' },
+              )
+            }
           >
             {t.footer.downloadCv}
           </a>
@@ -104,6 +112,13 @@ export default function ProfilePage({ lang, onAsk }: ProfilePageProps) {
             target="_blank"
             rel="noreferrer noopener"
             className="page-btn page-btn--secondary"
+            onClick={() =>
+              trackSignal(
+                'contact_clicked',
+                { channel: 'linkedin', from: 'profile' },
+                { route: '/_f/contact/[channel]', path: '/_f/contact/linkedin' },
+              )
+            }
           >
             LinkedIn
           </a>

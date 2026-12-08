@@ -12,4 +12,4 @@ La cartella `knowledge/` è la **Single Source of Truth** caricata automaticamen
 1. Crea `knowledge/projects/<slug>.md` (puoi incollare anche un README GitHub grezzo).
 2. Metti gli screenshot (`.png`, `.jpg`, `.jpeg`, `.webp`, `.svg`) in `public/media/projects/<slug>/`.
 3. Nel file `.md` usa `/media/projects/<slug>/<file>` oppure `./Screenshots/<file>` (anche con `<img src="...">`: il backend normalizza automaticamente path relativi, tag `<img>` e delimitatori ```` ``` ```` al caricamento).
-4. Esegui `npm test` per verificare che tutte le immagini citate esistano davvero in `public/`.
+4. Esegui `npm run optimize:media && npm test` (richiede `ffmpeg` in locale) per generare i sidecar `.webp` / `.poster.webp` e verificare che tutti gli asset citati esistano in `public/`.

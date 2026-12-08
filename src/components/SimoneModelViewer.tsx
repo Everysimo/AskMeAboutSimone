@@ -1,19 +1,66 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
 export interface SimoneModelViewerProps {
   modelUrl?: string;
+  lodUrl?: string;
   label?: string;
 }
 
+const TEXTURE_KEYS = [
+  'map',
+  'normalMap',
+  'roughnessMap',
+  'metalnessMap',
+  'aoMap',
+  'emissiveMap',
+  'alphaMap',
+  'bumpMap',
+  'lightMap',
+] as const;
+
+function disposeObject3D(root: THREE.Object3D) {
+  root.traverse((obj) => {
+    if (!(obj instanceof THREE.Mesh)) return;
+    obj.geometry?.dispose();
+    const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+    for (const mat of mats) {
+      if (!mat) continue;
+      for (const key of TEXTURE_KEYS) {
+        const tex = (mat as Record<string, unknown>)[key];
+        if (tex instanceof THREE.Texture) tex.dispose();
+      }
+      mat.dispose();
+    }
+  });
+}
+
+function fitModelToFrame(model: THREE.Object3D) {
+  const box = new THREE.Box3().setFromObject(model);
+  const size = box.getSize(new THREE.Vector3());
+  const center = box.getCenter(new THREE.Vector3());
+  const maxDim = Math.max(size.x, size.y, size.z) || 1;
+  const scale = 1.75 / maxDim;
+
+  model.scale.setScalar(scale);
+  model.position.set(-center.x * scale, -center.y * scale, -center.z * scale);
+}
+
+function isSaveDataEnabled(): boolean {
+  const nav = navigator as Navigator & { connection?: { saveData?: boolean } };
+  return Boolean(nav.connection?.saveData);
+}
+
 /**
- * Interactive Three.js GLB viewer for the Home hero.
- * Auto-centers and scales the loaded model to fit the studio frame.
+ * Interactive Three.js GLB viewer for the Home hero with 2-stage progressive LOD
+ * (fast Meshopt LOD0 first, then full-detail Meshopt model in background).
  */
 export default function SimoneModelViewer({
   modelUrl = '/media/Simone.glb',
+  lodUrl = modelUrl === '/media/Simone.glb' ? '/media/Simone-lod0.glb' : undefined,
   label = '3D Avatar — Drag to rotate',
 }: SimoneModelViewerProps) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -67,35 +114,57 @@ export default function SimoneModelViewer({
     controls.autoRotate = !reduced;
     controls.autoRotateSpeed = 1.5;
 
-    let loadedModel: THREE.Object3D | null = null;
+    let activeModel: THREE.Object3D | null = null;
     let disposed = false;
 
     const loader = new GLTFLoader();
-    loader.load(
-      modelUrl,
-      (gltf) => {
-        if (disposed) return;
-        const model = gltf.scene;
+    loader.setMeshoptDecoder(MeshoptDecoder);
 
-        // Normalize scale and center at origin
-        const box = new THREE.Box3().setFromObject(model);
-        const size = box.getSize(new THREE.Vector3());
-        const center = box.getCenter(new THREE.Vector3());
-        const maxDim = Math.max(size.x, size.y, size.z) || 1;
-        const scale = 1.75 / maxDim;
+    const loadScene = (url: string) =>
+      new Promise<THREE.Object3D>((resolve, reject) => {
+        loader.load(url, (gltf) => resolve(gltf.scene), undefined, reject);
+      });
 
-        model.scale.setScalar(scale);
-        model.position.set(-center.x * scale, -center.y * scale, -center.z * scale);
+    const mountModel = (nextModel: THREE.Object3D) => {
+      if (disposed) {
+        disposeObject3D(nextModel);
+        return;
+      }
+      fitModelToFrame(nextModel);
+      scene.add(nextModel);
+      if (activeModel) {
+        scene.remove(activeModel);
+        disposeObject3D(activeModel);
+      }
+      activeModel = nextModel;
+      setStatus('ready');
+    };
 
-        scene.add(model);
-        loadedModel = model;
-        setStatus('ready');
-      },
-      undefined,
-      () => {
+    void (async () => {
+      if (lodUrl && lodUrl !== modelUrl) {
+        try {
+          const lodModel = await loadScene(lodUrl);
+          mountModel(lodModel);
+          if (disposed || isSaveDataEnabled()) return;
+          try {
+            const hdModel = await loadScene(modelUrl);
+            mountModel(hdModel);
+          } catch {
+            // Keep LOD0 active if HD upgrade fails
+          }
+          return;
+        } catch {
+          if (disposed) return;
+        }
+      }
+
+      try {
+        const hdModel = await loadScene(modelUrl);
+        mountModel(hdModel);
+      } catch {
         if (!disposed) setStatus('error');
-      },
-    );
+      }
+    })();
 
     const resizeObserver = new ResizeObserver((entries) => {
       for (const entry of entries) {
@@ -109,33 +178,51 @@ export default function SimoneModelViewer({
     resizeObserver.observe(container);
 
     let rafId = 0;
+    let inView = true;
     const animate = () => {
+      if (disposed || !inView) {
+        rafId = 0;
+        return;
+      }
       rafId = window.requestAnimationFrame(animate);
       controls.update();
       renderer.render(scene, camera);
     };
+
+    const visibilityObserver =
+      'IntersectionObserver' in window
+        ? new IntersectionObserver(
+            ([entry]) => {
+              inView = entry.isIntersecting;
+              if (inView && !rafId && !disposed) {
+                animate();
+              } else if (!inView && rafId) {
+                window.cancelAnimationFrame(rafId);
+                rafId = 0;
+              }
+            },
+            { rootMargin: '100px' },
+          )
+        : null;
+    visibilityObserver?.observe(container);
+
     animate();
 
     return () => {
       disposed = true;
-      window.cancelAnimationFrame(rafId);
+      if (rafId) window.cancelAnimationFrame(rafId);
+      visibilityObserver?.disconnect();
       resizeObserver.disconnect();
       controls.dispose();
-      if (loadedModel) {
-        loadedModel.traverse((obj) => {
-          if (obj instanceof THREE.Mesh) {
-            obj.geometry?.dispose();
-            const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
-            for (const mat of mats) {
-              mat?.dispose();
-            }
-          }
-        });
+      if (activeModel) {
+        scene.remove(activeModel);
+        disposeObject3D(activeModel);
+        activeModel = null;
       }
       renderer.dispose();
       renderer.domElement.remove();
     };
-  }, [modelUrl]);
+  }, [modelUrl, lodUrl]);
 
   return (
     <div className={`home-model-card ${status === 'ready' ? 'home-model-card--ready' : ''}`}>

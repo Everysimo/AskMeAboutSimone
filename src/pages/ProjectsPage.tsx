@@ -2,6 +2,7 @@ import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import { SplitText } from 'gsap/SplitText';
 import { useRef, useState } from 'react';
+import { classifyExternalLink, slugifySegment, trackSignal } from '../analytics';
 import { PROJECTS, type Project } from '../content/projects';
 import { ChatImage, ImageCarousel, VideoCard, type CarouselItem } from '../formatMessage';
 import { UI_COPY, type Locale } from '../i18n';
@@ -106,6 +107,28 @@ function ProjectRow({
   const copy = project.copy[lang];
   const panelId = `project-panel-${project.id}`;
 
+  function toggleOpen() {
+    setOpen((prev) => {
+      const next = !prev;
+      if (next) {
+        trackSignal(
+          'project_engaged',
+          { projectId: project.id, action: 'accordion' },
+          { route: '/_f/project-expand/[id]', path: `/_f/project-expand/${slugifySegment(project.id)}` },
+        );
+      }
+      return next;
+    });
+  }
+
+  function trackOutboundLink(url: string) {
+    trackSignal(
+      'project_link_clicked',
+      { projectId: project.id, kind: classifyExternalLink(url) },
+      { route: '/_f/project-link/[id]', path: `/_f/project-link/${slugifySegment(project.id)}` },
+    );
+  }
+
   useGSAP(
     () => {
       const panel = panelRef.current;
@@ -207,7 +230,7 @@ function ProjectRow({
                   className="project-row__title-btn"
                   aria-expanded={open}
                   aria-controls={panelId}
-                  onClick={() => setOpen((prev) => !prev)}
+                  onClick={toggleOpen}
                 >
                   <h2 className="project-row__title">{project.title}</h2>
                 </button>
@@ -223,6 +246,7 @@ function ProjectRow({
                         data-tooltip={link.label}
                         aria-label={`${project.title} — ${link.label}`}
                         title={link.label}
+                        onClick={() => trackOutboundLink(link.url)}
                       >
                         <LinkTypeIcon url={link.url} />
                       </a>
@@ -236,7 +260,7 @@ function ProjectRow({
                 className="project-row__summary-btn"
                 aria-expanded={open}
                 aria-controls={panelId}
-                onClick={() => setOpen((prev) => !prev)}
+                onClick={toggleOpen}
               >
                 <p className="project-row__summary">{copy.summary}</p>
                 <div className="project-row__meta">
@@ -269,7 +293,7 @@ function ProjectRow({
                 aria-expanded={open}
                 aria-controls={panelId}
                 aria-label={open ? t.projects.hide : t.projects.details}
-                onClick={() => setOpen((prev) => !prev)}
+                onClick={toggleOpen}
               >
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                   <path
@@ -325,6 +349,7 @@ function ProjectRow({
                     target="_blank"
                     rel="noreferrer noopener"
                     className="page-btn page-btn--secondary"
+                    onClick={() => trackOutboundLink(link.url)}
                   >
                     {link.label}
                   </a>

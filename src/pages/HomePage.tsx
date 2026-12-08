@@ -2,12 +2,19 @@ import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
-import { type RefObject, useEffect, useRef } from 'react';
+import { type RefObject, useRef } from 'react';
+import { trackSignal } from '../analytics';
 import SimoneModelViewer from '../components/SimoneModelViewer';
 import StoryJourneyBanner from '../components/StoryJourneyBanner';
 import { PROFILE } from '../content/profile';
 import { PROJECTS, type Project } from '../content/projects';
-import { ImageCarousel, type CarouselItem } from '../formatMessage';
+import {
+  ImageCarousel,
+  MediaPicture,
+  ViewportVideo,
+  ViewportYoutubePreview,
+  type CarouselItem,
+} from '../formatMessage';
 import { UI_COPY, type Locale } from '../i18n';
 import { classifyVideoUrl } from '../mediaParser';
 
@@ -16,6 +23,7 @@ gsap.registerPlugin(useGSAP, ScrollTrigger, SplitText);
 export interface HomePageProps {
   lang: Locale;
   onAsk: () => void;
+  onAskStory?: () => void;
   onAskProject: (project: Project, originEl: HTMLElement) => void;
   scrollerRef: RefObject<HTMLDivElement | null>;
 }
@@ -32,7 +40,10 @@ const HERO_ROLES = [
 function getHomePreviewMedia(
   project: Project,
   lang: Locale,
-): { kind: 'youtube'; embedUrl: string } | { kind: 'mp4'; url: string } | null {
+):
+  | { kind: 'youtube'; embedUrl: string; posterUrl?: string }
+  | { kind: 'mp4'; url: string; posterUrl?: string }
+  | null {
   const candidates = [
     ...(project.videos ?? []).map((v) => v.url),
     ...project.links.map((l) => l.url),
@@ -42,7 +53,7 @@ function getHomePreviewMedia(
   for (const url of candidates) {
     const meta = classifyVideoUrl(url, project.title, lang);
     if (meta?.provider === 'file') {
-      return { kind: 'mp4', url: meta.url };
+      return { kind: 'mp4', url: meta.url, posterUrl: meta.posterUrl };
     }
   }
 
@@ -54,51 +65,15 @@ function getHomePreviewMedia(
       const loopParams = id
         ? `&mute=1&loop=1&playlist=${id}&controls=0&playsinline=1&modestbranding=1`
         : '&mute=1&controls=0&playsinline=1';
-      return { kind: 'youtube', embedUrl: `${meta.embedUrl}${loopParams}` };
+      return {
+        kind: 'youtube',
+        embedUrl: `${meta.embedUrl}${loopParams}`,
+        posterUrl: meta.posterUrl,
+      };
     }
   }
 
   return null;
-}
-
-function ViewportVideo({ src }: { src: string }) {
-  const videoRef = useRef<HTMLVideoElement>(null);
-
-  useEffect(() => {
-    const el = videoRef.current;
-    if (!el) return;
-    if (!('IntersectionObserver' in window)) {
-      el.preload = 'metadata';
-      void el.play().catch(() => {});
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          if (el.preload === 'none') el.preload = 'metadata';
-          void el.play().catch(() => {});
-        } else {
-          el.pause();
-        }
-      },
-      { rootMargin: '200px' },
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [src]);
-
-  return (
-    <video
-      ref={videoRef}
-      className="home-loop-video"
-      src={src}
-      loop
-      muted
-      playsInline
-      preload="none"
-    />
-  );
 }
 
 function HomeProjectCard({
@@ -138,17 +113,14 @@ function HomeProjectCard({
           aria-label={`${t.home.openDetail}: ${project.title}`}
         >
           {previewMedia.kind === 'youtube' ? (
-            <iframe
+            <ViewportYoutubePreview
               className="home-loop-iframe"
-              src={previewMedia.embedUrl}
+              embedUrl={previewMedia.embedUrl}
+              posterUrl={previewMedia.posterUrl}
               title={`${project.title} YouTube preview`}
-              allow="autoplay; encrypted-media; picture-in-picture"
-              loading="lazy"
-              referrerPolicy="strict-origin-when-cross-origin"
-              tabIndex={-1}
             />
           ) : (
-            <ViewportVideo src={previewMedia.url} />
+            <ViewportVideo src={previewMedia.url} poster={previewMedia.posterUrl} />
           )}
           <span className="home-media-pill">
             {previewMedia.kind === 'youtube' ? 'YouTube' : 'Live Loop'}
@@ -165,7 +137,7 @@ function HomeProjectCard({
           aria-label={`${t.home.openDetail}: ${project.title}`}
         >
           {imageItems[0] && imageItems[0].kind === 'image' ? (
-            <img
+            <MediaPicture
               className="home-loop-img"
               src={imageItems[0].src}
               alt={imageItems[0].alt}
@@ -235,7 +207,7 @@ function HomeProjectCard({
   );
 }
 
-export default function HomePage({ lang, onAsk, onAskProject, scrollerRef }: HomePageProps) {
+export default function HomePage({ lang, onAsk, onAskStory, onAskProject, scrollerRef }: HomePageProps) {
   const pageRef = useRef<HTMLDivElement>(null);
   const h1Ref = useRef<HTMLHeadingElement>(null);
 
@@ -412,6 +384,13 @@ export default function HomePage({ lang, onAsk, onAskProject, scrollerRef }: Hom
                 className="home-hero-social"
                 aria-label="LinkedIn"
                 title="LinkedIn"
+                onClick={() =>
+                  trackSignal(
+                    'contact_clicked',
+                    { channel: 'linkedin', from: 'home' },
+                    { route: '/_f/contact/[channel]', path: '/_f/contact/linkedin' },
+                  )
+                }
               >
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                   <path
@@ -431,6 +410,13 @@ export default function HomePage({ lang, onAsk, onAskProject, scrollerRef }: Hom
                 className="home-hero-social"
                 aria-label="GitHub"
                 title="GitHub"
+                onClick={() =>
+                  trackSignal(
+                    'contact_clicked',
+                    { channel: 'github', from: 'home' },
+                    { route: '/_f/contact/[channel]', path: '/_f/contact/github' },
+                  )
+                }
               >
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                   <path
@@ -449,6 +435,13 @@ export default function HomePage({ lang, onAsk, onAskProject, scrollerRef }: Hom
                 className="home-hero-social"
                 aria-label="Google Scholar"
                 title="Google Scholar"
+                onClick={() =>
+                  trackSignal(
+                    'contact_clicked',
+                    { channel: 'scholar', from: 'home' },
+                    { route: '/_f/contact/[channel]', path: '/_f/contact/scholar' },
+                  )
+                }
               >
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                   <path
@@ -525,7 +518,7 @@ export default function HomePage({ lang, onAsk, onAskProject, scrollerRef }: Hom
       </header>
 
       {/* Horizontal Story Journey Banner */}
-      <StoryJourneyBanner lang={lang} scrollerRef={scrollerRef} onAsk={onAsk} />
+      <StoryJourneyBanner lang={lang} scrollerRef={scrollerRef} onAsk={onAskStory ?? onAsk} />
 
       {/* Featured Products & Full-Stack Systems */}
       <section className="home-section">

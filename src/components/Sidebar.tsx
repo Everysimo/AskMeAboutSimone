@@ -1,6 +1,7 @@
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import { useEffect, useRef, useState } from 'react';
+import { trackSignal } from '../analytics';
 import { UI_COPY, type Locale } from '../i18n';
 
 export type Route = 'home' | 'projects' | 'cv' | 'chat';
@@ -205,6 +206,14 @@ export default function Sidebar({ lang, route, onLang, contactMailto }: SidebarP
     }
   }
 
+  function trackContact(channel: 'email' | 'email_cta' | 'phone' | 'linkedin' | 'github' | 'scholar') {
+    trackSignal(
+      'contact_clicked',
+      { channel, from: 'sidebar' },
+      { route: '/_f/contact/[channel]', path: `/_f/contact/${channel}` },
+    );
+  }
+
   function renderRailFooter(onAction?: () => void) {
     return (
       <div className="rail-footer">
@@ -214,6 +223,7 @@ export default function Sidebar({ lang, route, onLang, contactMailto }: SidebarP
             className="rail-contact-item"
             aria-label={t.footer.emailAria}
             title="simone.spera.13@gmail.com"
+            onClick={() => trackContact('email')}
           >
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <rect x="3" y="5" width="18" height="14" rx="2.5" stroke="currentColor" strokeWidth="1.9" />
@@ -232,6 +242,7 @@ export default function Sidebar({ lang, route, onLang, contactMailto }: SidebarP
             className="rail-contact-item"
             aria-label={t.footer.phoneAria}
             title="+39 331 335 5612"
+            onClick={() => trackContact('phone')}
           >
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path
@@ -254,6 +265,7 @@ export default function Sidebar({ lang, route, onLang, contactMailto }: SidebarP
             className="rail-social-btn"
             aria-label="LinkedIn"
             title="LinkedIn"
+            onClick={() => trackContact('linkedin')}
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path
@@ -273,6 +285,7 @@ export default function Sidebar({ lang, route, onLang, contactMailto }: SidebarP
             className="rail-social-btn"
             aria-label="GitHub"
             title="GitHub"
+            onClick={() => trackContact('github')}
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path
@@ -291,6 +304,7 @@ export default function Sidebar({ lang, route, onLang, contactMailto }: SidebarP
             className="rail-social-btn"
             aria-label="Google Scholar"
             title="Google Scholar"
+            onClick={() => trackContact('scholar')}
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path
@@ -316,7 +330,14 @@ export default function Sidebar({ lang, route, onLang, contactMailto }: SidebarP
             href="/Simone_Spera_CV.pdf"
             download="Simone_Spera_CV.pdf"
             className="rail-btn rail-btn--secondary"
-            onClick={onAction}
+            onClick={() => {
+              trackSignal(
+                'cv_downloaded',
+                { from: 'sidebar' },
+                { route: '/_f/cv-download', path: '/_f/cv-download' },
+              );
+              onAction?.();
+            }}
           >
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path
@@ -329,7 +350,14 @@ export default function Sidebar({ lang, route, onLang, contactMailto }: SidebarP
             </svg>
             <span>{t.footer.downloadCv}</span>
           </a>
-          <a href={contactMailto} className="rail-btn rail-btn--primary" onClick={onAction}>
+          <a
+            href={contactMailto}
+            className="rail-btn rail-btn--primary"
+            onClick={() => {
+              trackContact('email_cta');
+              onAction?.();
+            }}
+          >
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path
                 d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"

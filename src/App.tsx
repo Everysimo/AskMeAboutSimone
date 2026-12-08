@@ -1,8 +1,10 @@
+import { Analytics } from '@vercel/analytics/react';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import { Flip } from 'gsap/Flip';
 import { SplitText } from 'gsap/SplitText';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { getAnalyticsRoutePath, slugifySegment, trackSignal } from './analytics';
 import ChatPanel from './components/ChatPanel';
 import RecruiterNudge from './components/RecruiterNudge';
 import Sidebar, { type Route } from './components/Sidebar';
@@ -111,6 +113,7 @@ export default function App() {
   const pageScrollRef = useRef<HTMLDivElement>(null);
   const pendingFlipRef = useRef<Flip.FlipState | null>(null);
   const pendingFlyRef = useRef<{ rect: DOMRect; title: string } | null>(null);
+  const trackedVisitRef = useRef(false);
 
   const t = UI_COPY[lang];
 
@@ -225,6 +228,9 @@ export default function App() {
   }, [attachedProject, dockOpen]);
 
   function switchLanguage(next: Locale) {
+    if (next !== lang) {
+      trackSignal('lang_switched', { to: next }, { route: '/_f/lang/[to]', path: `/_f/lang/${next}` });
+    }
     setLang(next);
     try {
       localStorage.setItem(LANG_STORAGE_KEY, next);
@@ -238,23 +244,36 @@ export default function App() {
   }, []);
 
   const handleToggleDock = useCallback(() => {
-    setDockOpen((prev) => !prev);
+    setDockOpen((prev) => {
+      const next = !prev;
+      if (next) {
+        trackSignal('chat_opened', { source: 'fab' }, { route: '/_f/chat/open', path: '/_f/chat/open' });
+      }
+      return next;
+    });
   }, []);
 
   const handleExpandChat = useCallback(() => {
+    trackSignal('chat_opened', { source: 'expand' }, { route: '/_f/chat/expand', path: '/_f/chat/expand' });
     window.location.hash = '#/chat';
   }, []);
 
   const dismissRecruiterNudge = useCallback(() => {
+    trackSignal('recruiter_nudge', { action: 'dismiss', surface: dockOpen ? 'composer' : 'fab' });
     setNudgeDismissed(true);
     try {
       sessionStorage.setItem(RECRUITER_NUDGE_DISMISSED_KEY, '1');
     } catch {
       // sessionStorage unavailable
     }
-  }, []);
+  }, [dockOpen]);
 
-  const handleOpenRecruiter = useCallback(() => {
+  const handleOpenRecruiter = useCallback((surface: 'fab' | 'composer' = 'fab') => {
+    trackSignal(
+      'recruiter_nudge',
+      { action: 'open', surface },
+      { route: '/_f/recruiter/nudge-open', path: '/_f/recruiter/nudge-open' },
+    );
     setDockOpen(true);
     setRecruiterOpen(true);
   }, []);
@@ -264,15 +283,48 @@ export default function App() {
   }, []);
 
   const askAboutProject = useCallback((project: Project, originEl: HTMLElement) => {
+    const slug = slugifySegment(project.id);
+    trackSignal(
+      'project_ask_ai',
+      { projectId: project.id, from: route },
+      { route: '/_f/project-ask/[id]', path: `/_f/project-ask/${slug}` },
+    );
     pendingFlyRef.current = {
       rect: originEl.getBoundingClientRect(),
       title: project.title,
     };
     setAttachedProject(project);
     setDockOpen(true);
+  }, [route]);
+
+  const openChatFromCta = useCallback((source: 'hero' | 'cv' | 'story') => {
+    trackSignal('chat_opened', { source }, { route: '/_f/chat/open', path: '/_f/chat/open' });
+    setDockOpen(true);
   }, []);
 
+  useEffect(() => {
+    if (trackedVisitRef.current) return;
+    if (!visitorContext.company && !visitorContext.ref) return;
+    trackedVisitRef.current = true;
+    const label = visitorContext.company ?? `ref-${visitorContext.ref}`;
+    trackSignal(
+      'personalized_visit',
+      {
+        company: visitorContext.company ?? 'none',
+        ref: visitorContext.ref ?? 'none',
+      },
+      {
+        route: '/_f/company/[name]',
+        path: `/_f/company/${slugifySegment(label)}`,
+      },
+    );
+  }, [visitorContext.company, visitorContext.ref]);
+
   const selectedProject = projectId ? PROJECTS.find((p) => p.id === projectId) : undefined;
+  const analyticsTarget = getAnalyticsRoutePath(
+    route,
+    route === 'projects' ? (selectedProject?.id ?? undefined) : undefined,
+  );
   const sheetOpen = route !== 'chat' && dockOpen;
 
   return (
@@ -300,12 +352,13 @@ export default function App() {
             {route === 'home' ? (
               <HomePage
                 lang={lang}
-                onAsk={() => setDockOpen(true)}
+                onAsk={() => openChatFromCta('hero')}
+                onAskStory={() => openChatFromCta('story')}
                 onAskProject={askAboutProject}
                 scrollerRef={pageScrollRef}
               />
             ) : route === 'cv' ? (
-              <ProfilePage lang={lang} onAsk={() => setDockOpen(true)} />
+              <ProfilePage lang={lang} onAsk={() => openChatFromCta('cv')} />
             ) : selectedProject ? (
               <ProjectDetailPage project={selectedProject} lang={lang} onAsk={askAboutProject} />
             ) : (
@@ -325,7 +378,7 @@ export default function App() {
           onClearProject={handleClearProject}
           recruiterOpen={recruiterOpen}
           nudgeDismissed={nudgeDismissed}
-          onOpenRecruiter={handleOpenRecruiter}
+          onOpenRecruiter={() => handleOpenRecruiter('composer')}
           onCloseRecruiter={handleCloseRecruiter}
           onDismissNudge={dismissRecruiterNudge}
         />
@@ -333,10 +386,11 @@ export default function App() {
         <RecruiterNudge
           lang={lang}
           visible={route !== 'chat' && !dockOpen && !nudgeDismissed && !recruiterOpen}
-          onOpen={handleOpenRecruiter}
+          onOpen={() => handleOpenRecruiter('fab')}
           onDismiss={dismissRecruiterNudge}
         />
       </div>
+      <Analytics route={analyticsTarget.route} path={analyticsTarget.path} />
     </div>
   );
 }

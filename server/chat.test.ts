@@ -29,6 +29,11 @@ import {
   resetKnowledgeCache,
 } from './knowledge.js';
 import { PROJECTS } from '../src/content/projects.js';
+import {
+  classifyExternalLink,
+  getAnalyticsRoutePath,
+  slugifySegment,
+} from '../src/analytics.js';
 import { UI_COPY } from '../src/i18n.js';
 import {
   classifyRepoUrl,
@@ -36,6 +41,7 @@ import {
   formatPlainTextForClipboard,
   parseAssistantMessage,
   sanitizeUrl,
+  toWebpMediaUrl,
 } from '../src/mediaParser.js';
 
 function createMinimalPdf(text: string): Buffer {
@@ -201,6 +207,12 @@ test('classifyVideoUrl recognizes YouTube, Vimeo, Loom, and local/remote video f
   const mp4 = classifyVideoUrl('/media/demo.mp4', 'Demo MP4');
   assert.equal(mp4?.provider, 'file');
   assert.equal(mp4?.url, '/media/demo.mp4');
+  assert.equal(mp4?.posterUrl, '/media/demo.poster.webp');
+
+  assert.equal(toWebpMediaUrl('/media/projects/fitrats/LandingPage.png'), '/media/projects/fitrats/LandingPage.webp');
+  assert.equal(toWebpMediaUrl('/media/MyStory/BCs.jpg'), '/media/MyStory/BCs.webp');
+  assert.equal(toWebpMediaUrl('/media/Logos/LogoSimoneSpera.svg'), null);
+  assert.equal(toWebpMediaUrl('https://example.com/photo.png'), null);
 });
 
 test('classifyRepoUrl distinguishes repository links from profile and reserved routes', () => {
@@ -540,6 +552,23 @@ test('workspace knowledge base loads all docs without placeholders and every /me
     const filePath = path.join(publicDir, ...mediaUrl.slice(1).split('/'));
     assert.equal(existsSync(filePath), true, `Missing media file for ${mediaUrl}`);
     assert.ok(statSync(filePath).size > 0, `Empty media file for ${mediaUrl}`);
+
+    const webpUrl = toWebpMediaUrl(mediaUrl);
+    if (webpUrl) {
+      const webpPath = path.join(publicDir, ...webpUrl.slice(1).split('/'));
+      assert.equal(existsSync(webpPath), true, `Missing WebP sidecar for ${mediaUrl}`);
+      assert.ok(statSync(webpPath).size > 0, `Empty WebP sidecar for ${mediaUrl}`);
+    }
+    if (/\.mp4$/i.test(mediaUrl)) {
+      const posterPath = path.join(publicDir, ...mediaUrl.replace(/\.mp4$/i, '.poster.webp').slice(1).split('/'));
+      assert.equal(existsSync(posterPath), true, `Missing video poster for ${mediaUrl}`);
+      assert.ok(statSync(posterPath).size > 0, `Empty video poster for ${mediaUrl}`);
+    }
+  }
+  for (const glbName of ['Simone-lod0.glb', 'Simone.glb']) {
+    const glbPath = path.join(publicDir, 'media', glbName);
+    assert.equal(existsSync(glbPath), true, `Missing 3D model ${glbName}`);
+    assert.ok(statSync(glbPath).size > 10_000, `3D model ${glbName} looks truncated`);
   }
   resetKnowledgeCache();
 });
@@ -839,6 +868,21 @@ test('buildSystemInstruction includes playful ironic rule for reasons NOT to hir
 test('detects job URL pasted with chat text in chat mode (rizm.de not a known ATS host)', () => {
   const url = detectJobUrlCandidate('Ciao, guarda questo annuncio: https://rizm.de/en/careers/forward-deployed-ai-energy-engineer', 'chat');
   assert.equal(url, 'https://rizm.de/en/careers/forward-deployed-ai-energy-engineer');
+});
+
+test('analytics helpers normalize routes, company slugs, and outbound link kinds', () => {
+  assert.equal(slugifySegment('Datadog Inc. (EU)!'), 'datadog-inc-eu');
+  assert.equal(slugifySegment('   '), 'unknown');
+  assert.deepEqual(getAnalyticsRoutePath('home'), { route: '/', path: '/' });
+  assert.deepEqual(getAnalyticsRoutePath('cv'), { route: '/cv', path: '/cv' });
+  assert.deepEqual(getAnalyticsRoutePath('projects', 'fitrats'), {
+    route: '/projects/[id]',
+    path: '/projects/fitrats',
+  });
+  assert.equal(classifyExternalLink('https://github.com/Everysimo/job_finder'), 'github');
+  assert.equal(classifyExternalLink('https://youtu.be/M7lc1UVf-VE'), 'video');
+  assert.equal(classifyExternalLink('https://ieeexplore.ieee.org/document/123'), 'paper');
+  assert.equal(classifyExternalLink('https://example.com'), 'external');
 });
 
 test('reply language follows the message language, not the client lang preference', async () => {

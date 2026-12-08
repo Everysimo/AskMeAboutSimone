@@ -1,6 +1,8 @@
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import { type RefObject, useRef, useState } from 'react';
+import { slugifySegment, trackSignal } from '../analytics';
+import { MediaPicture } from '../formatMessage';
 import { UI_COPY, type Locale } from '../i18n';
 
 gsap.registerPlugin(useGSAP);
@@ -127,6 +129,11 @@ export default function StoryJourneyBanner({
   };
 
   const openLightbox = (step: StoryStep) => {
+    trackSignal(
+      'story_step_opened',
+      { stepId: step.id },
+      { route: '/_f/story/[id]', path: `/_f/story/${slugifySegment(step.id)}` },
+    );
     setPreviewStep(step);
     const dialog = dialogRef.current;
     if (dialog && !dialog.open) {
@@ -233,8 +240,8 @@ export default function StoryJourneyBanner({
                   tabIndex={isClone ? -1 : undefined}
                   aria-label={`${t.media.expandAriaPrefix}: ${step.title}`}
                 >
-                  <img
-                    src={step.image}
+                  <MediaPicture
+                    src={step.image!}
                     alt={isClone ? '' : (step.alt ?? step.title)}
                     className="story-photo"
                     loading={isClone ? 'lazy' : 'eager'}
@@ -325,7 +332,11 @@ export default function StoryJourneyBanner({
               </div>
             </div>
             <div className="media-lightbox__stage">
-              <img src={previewStep.image} alt={previewStep.alt ?? previewStep.title} />
+              <MediaPicture
+                src={previewStep.image}
+                alt={previewStep.alt ?? previewStep.title}
+                loading="eager"
+              />
             </div>
           </div>
         )}

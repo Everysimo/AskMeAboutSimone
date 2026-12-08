@@ -1,4 +1,5 @@
 import { FinishReason, GoogleGenAI } from '@google/genai';
+import { metric } from '@vercel/functions';
 import {
   ABUSE_RATE_LIMIT_WEIGHT,
   detectLanguage,
@@ -368,6 +369,7 @@ async function callGemini(params: {
 
   let lastErr: unknown;
   for (const model of modelsToTry) {
+    const llmStartedAt = performance.now();
     try {
       const response = await ai.models.generateContent({
         model,
@@ -381,7 +383,12 @@ async function callGemini(params: {
       });
       const text = response.text?.trim() ?? '';
       const finishReason = response.candidates?.[0]?.finishReason;
-      if (text && finishReason === FinishReason.MAX_TOKENS) {
+      const truncated = Boolean(text && finishReason === FinishReason.MAX_TOKENS);
+      metric('chat.gemini_duration_ms', Math.round(performance.now() - llmStartedAt), {
+        model,
+        outcome: truncated ? 'truncated' : 'ok',
+      });
+      if (truncated) {
         const lastUserText = params.messages[params.messages.length - 1]?.content ?? '';
         const activeLang = detectLanguage(lastUserText, params.lang ?? 'en');
         return cleanTruncatedReply(text, activeLang);
@@ -389,6 +396,10 @@ async function callGemini(params: {
       return text;
     } catch (err) {
       lastErr = err;
+      metric('chat.gemini_duration_ms', Math.round(performance.now() - llmStartedAt), {
+        model,
+        outcome: 'error',
+      });
       const status = (err as { status?: number })?.status;
       const name = (err as { name?: string })?.name;
       const isTimeout = name === 'AbortError' || name === 'TimeoutError';
@@ -401,6 +412,7 @@ async function callGemini(params: {
 }
 
 export async function handleChatRequest(input: ChatRequestInput): Promise<ChatResponseResult> {
+  const startedAt = performance.now();
   const env = input.env ?? process.env;
   const clientIp = input.clientIp || 'unknown';
   const rawLang =
@@ -409,16 +421,23 @@ export async function handleChatRequest(input: ChatRequestInput): Promise<ChatRe
       : undefined;
   const reqLang = normalizeLocale(rawLang, 'en');
   const errCopy = SERVER_ERRORS[reqLang];
+  let mode: ChatMode = 'chat';
+
+  const finish = (outcome: string, result: ChatResponseResult): ChatResponseResult => {
+    metric('chat.requests', 1, { outcome, mode });
+    metric('chat.duration_ms', Math.round(performance.now() - startedAt), { outcome, mode });
+    return result;
+  };
 
   if (!checkRateLimit(clientIp)) {
-    return {
+    return finish('rate_limited', {
       status: 429,
       json: { error: errCopy.rateLimited },
-    };
+    });
   }
 
   if (!input.body || typeof input.body !== 'object') {
-    return { status: 400, json: { error: errCopy.invalidRequest } };
+    return finish('bad_request', { status: 400, json: { error: errCopy.invalidRequest } });
   }
 
   const payload = input.body as {
@@ -430,7 +449,7 @@ export async function handleChatRequest(input: ChatRequestInput): Promise<ChatRe
     jdPdfBase64?: unknown;
   };
   const hasPdf = typeof payload.jdPdfBase64 === 'string' && payload.jdPdfBase64.trim().length > 0;
-  let mode: ChatMode = hasPdf || payload.mode === 'jd_fit' ? 'jd_fit' : 'chat';
+  mode = hasPdf || payload.mode === 'jd_fit' ? 'jd_fit' : 'chat';
   const company = sanitizeContextLabel(payload.company, 60);
   const role = sanitizeContextLabel(payload.role, 80);
 
@@ -444,14 +463,16 @@ export async function handleChatRequest(input: ChatRequestInput): Promise<ChatRe
       .replace(/\s+/g, '');
 
     if (cleanB64.length > MAX_JD_PDF_BASE64_CHARS) {
-      return { status: 400, json: { error: errCopy.pdfTooLarge } };
+      metric('chat.jd_extract', 1, { source: 'pdf', outcome: 'too_large' });
+      return finish('bad_request', { status: 400, json: { error: errCopy.pdfTooLarge } });
     }
 
     let pdfBuffer: Buffer;
     try {
       pdfBuffer = Buffer.from(cleanB64, 'base64');
     } catch {
-      return { status: 400, json: { error: errCopy.pdfInvalid } };
+      metric('chat.jd_extract', 1, { source: 'pdf', outcome: 'invalid' });
+      return finish('bad_request', { status: 400, json: { error: errCopy.pdfInvalid } });
     }
 
     if (
@@ -459,22 +480,27 @@ export async function handleChatRequest(input: ChatRequestInput): Promise<ChatRe
       pdfBuffer.byteLength > MAX_JD_PDF_BYTES ||
       pdfBuffer.subarray(0, 5).toString('ascii') !== '%PDF-'
     ) {
-      return {
+      const pdfOutcome = pdfBuffer.byteLength > MAX_JD_PDF_BYTES ? 'too_large' : 'invalid';
+      metric('chat.jd_extract', 1, { source: 'pdf', outcome: pdfOutcome });
+      return finish('bad_request', {
         status: 400,
         json: {
-          error: pdfBuffer.byteLength > MAX_JD_PDF_BYTES ? errCopy.pdfTooLarge : errCopy.pdfInvalid,
+          error: pdfOutcome === 'too_large' ? errCopy.pdfTooLarge : errCopy.pdfInvalid,
         },
-      };
+      });
     }
 
     try {
       const text = await extractPdfBufferText(new Uint8Array(pdfBuffer));
       if (text.length < 15) {
-        return { status: 400, json: { error: errCopy.pdfEmptyText } };
+        metric('chat.jd_extract', 1, { source: 'pdf', outcome: 'empty' });
+        return finish('bad_request', { status: 400, json: { error: errCopy.pdfEmptyText } });
       }
       extractedPdfText = text.slice(0, MAX_JD_MESSAGE_CHARS);
+      metric('chat.jd_extract', 1, { source: 'pdf', outcome: 'ok' });
     } catch {
-      return { status: 400, json: { error: errCopy.pdfInvalid } };
+      metric('chat.jd_extract', 1, { source: 'pdf', outcome: 'invalid' });
+      return finish('bad_request', { status: 400, json: { error: errCopy.pdfInvalid } });
     }
 
     if (Array.isArray(payload.messages) && payload.messages.length > 0) {
@@ -491,7 +517,7 @@ export async function handleChatRequest(input: ChatRequestInput): Promise<ChatRe
 
   const sanitized = sanitizeMessages(rawMessagesInput, reqLang, mode);
   if (!sanitized.ok) {
-    return { status: 400, json: { error: sanitized.error } };
+    return finish('bad_request', { status: 400, json: { error: sanitized.error } });
   }
   const messages = sanitized.messages;
   let lastUserMessage = messages[messages.length - 1].content;
@@ -503,7 +529,7 @@ export async function handleChatRequest(input: ChatRequestInput): Promise<ChatRe
   const guardrailCheck = evaluateInputGuardrail(lastUserMessage, reqLang);
   if (!guardrailCheck.allowed) {
     penalizeRateLimit(clientIp, ABUSE_RATE_LIMIT_WEIGHT - 1);
-    return { status: 200, json: { reply: guardrailCheck.reply } };
+    return finish('guardrail_blocked', { status: 200, json: { reply: guardrailCheck.reply } });
   }
 
   if (!hasPdf) {
@@ -512,12 +538,14 @@ export async function handleChatRequest(input: ChatRequestInput): Promise<ChatRe
       const extractUrl = input.extractJdUrl ?? extractJobDescriptionFromUrl;
       const urlResult = await extractUrl(candidateUrl);
       if (!urlResult.ok) {
+        metric('chat.jd_extract', 1, { source: 'url', outcome: urlResult.reason });
         const errMsg =
           urlResult.reason === 'blocked_portal' ? errCopy.urlBlockedPortal : errCopy.urlUnreadable;
-        return { status: 400, json: { error: errMsg } };
+        return finish('url_blocked', { status: 400, json: { error: errMsg } });
       }
 
       mode = 'jd_fit';
+      metric('chat.jd_extract', 1, { source: 'url', outcome: 'ok' });
       extractedPdfText = `Job URL: ${urlResult.sourceUrl}\n\n${urlResult.text}`.slice(
         0,
         MAX_JD_MESSAGE_CHARS,
@@ -528,17 +556,17 @@ export async function handleChatRequest(input: ChatRequestInput): Promise<ChatRe
       const fetchedGuardrail = evaluateInputGuardrail(lastUserMessage, reqLang);
       if (!fetchedGuardrail.allowed) {
         penalizeRateLimit(clientIp, ABUSE_RATE_LIMIT_WEIGHT - 1);
-        return { status: 200, json: { reply: fetchedGuardrail.reply } };
+        return finish('guardrail_blocked', { status: 200, json: { reply: fetchedGuardrail.reply } });
       }
     }
   }
 
   const apiKey = env.GEMINI_API_KEY?.trim();
   if (!apiKey || apiKey === 'your_gemini_api_key_here') {
-    return {
+    return finish('config_error', {
       status: 503,
       json: { error: errCopy.missingApiKey },
-    };
+    });
   }
 
   try {
@@ -556,25 +584,25 @@ export async function handleChatRequest(input: ChatRequestInput): Promise<ChatRe
     const extracted = extractFollowUps(rawReply);
     const reply = enforceOutputGuardrail(extracted.reply, lastUserMessage, reqLang);
     if (!reply) {
-      return {
+      return finish('empty_reply', {
         status: 502,
         json: { error: errCopy.emptyModelReply },
-      };
+      });
     }
 
     const suggestions = reply === extracted.reply ? extracted.suggestions : [];
     const responseJson: { reply: string; suggestions?: string[]; extractedText?: string } = { reply };
     if (suggestions.length > 0) responseJson.suggestions = suggestions;
     if (extractedPdfText) responseJson.extractedText = extractedPdfText;
-    return {
+    return finish(reply === extracted.reply ? 'ok' : 'output_guardrail', {
       status: 200,
       json: responseJson,
-    };
+    });
   } catch (err) {
     console.error('Chat handler error:', err instanceof Error ? err.message : err);
-    return {
+    return finish('error', {
       status: 502,
       json: { error: errCopy.geminiFailure },
-    };
+    });
   }
 }

@@ -66,7 +66,12 @@ const RESERVED_REPO_OWNERS = new Set([
 ]);
 
 const VIDEO_FILE_RE = /\.(mp4|webm|ogg|mov)$/i;
+const RASTER_MEDIA_RE = /^\/media\/.+\.(png|jpe?g)$/i;
 const IMAGE_MD_RE = /!\[([^\]]*)\]\(([^)\s]+)\)/g;
+
+export function toWebpMediaUrl(src: string): string | null {
+  return RASTER_MEDIA_RE.test(src) ? src.replace(/\.(png|jpe?g)$/i, '.webp') : null;
+}
 const INLINE_LINK_OR_URL_RE = /\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)|(https?:\/\/[^\s<>()]+)/g;
 
 export function sanitizeUrl(raw: string, allowRootRelative = false): string | null {
@@ -154,12 +159,16 @@ export function classifyVideoUrl(
 
   if (cleanUrl.startsWith('/')) {
     if (!VIDEO_FILE_RE.test(parsed.pathname)) return null;
+    const posterUrl = /\.mp4$/i.test(cleanUrl)
+      ? cleanUrl.replace(/\.mp4$/i, '.poster.webp')
+      : undefined;
     return {
       kind: 'video',
       url: cleanUrl,
       label,
       provider: 'file',
       embedUrl: cleanUrl,
+      posterUrl,
       hostLabel: fileHostLabel,
     };
   }

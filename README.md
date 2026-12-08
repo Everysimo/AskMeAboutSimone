@@ -34,6 +34,19 @@ Puoi inviare a ogni recruiter o azienda un URL personalizzato senza toccare file
 
 Il pulsante **Download CV** nel footer scarica `public/Simone_Spera_CV.pdf`: sostituisci quel file con il tuo PDF aggiornato mantenendo lo stesso nome `Simone_Spera_CV.pdf`.
 
+## Aggiornare Immagini, Video o Modello 3D
+
+Quando aggiungi o sostituisci screenshot (`.png`/`.jpg`), video (`.mp4`) o il modello 3D (`public/media/Simone.glb`), esegui in locale prima del commit/deploy:
+
+```bash
+npm run optimize:media && npm test
+```
+
+- **Immagini**: genera i sidecar `.webp` accanto agli originali (serviti via `<picture>` ai browser mantenendo compatibili i path in `knowledge/*.md`).
+- **Video `.mp4`**: richiede `ffmpeg` nel `PATH`; rimuove l'audio, applica `+faststart` e genera i poster `.poster.webp`.
+- **Modello 3D**: genera `public/media/Simone-lod0.glb` (anteprima rapida caricata per prima) e comprime `Simone.glb` con Meshopt.
+- `npm test` verifica che tutti gli asset e i relativi sidecar/poster esistano in `public/media/`.
+
 ## Deploy gratuito su Vercel (1 click)
 
 1. Carica il repository su GitHub (con i tuoi file in `knowledge/`).

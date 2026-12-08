@@ -2,6 +2,7 @@ import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import { SplitText } from 'gsap/SplitText';
 import { useRef } from 'react';
+import { classifyExternalLink, slugifySegment, trackSignal } from '../analytics';
 import type { Project } from '../content/projects';
 import { ChatImage, ImageCarousel, VideoCard, type CarouselItem } from '../formatMessage';
 import { UI_COPY, type Locale } from '../i18n';
@@ -134,6 +135,13 @@ export default function ProjectDetailPage({ project, lang, onAsk }: ProjectDetai
               target="_blank"
               rel="noreferrer noopener"
               className="page-btn page-btn--secondary"
+              onClick={() =>
+                trackSignal(
+                  'project_link_clicked',
+                  { projectId: project.id, kind: classifyExternalLink(link.url) },
+                  { route: '/_f/project-link/[id]', path: `/_f/project-link/${slugifySegment(project.id)}` },
+                )
+              }
             >
               {link.label}
             </a>

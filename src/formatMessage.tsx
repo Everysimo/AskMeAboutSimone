@@ -6,6 +6,7 @@ import {
   parseAssistantMessage,
   sanitizeInlineHref,
   stripTrailingUrlPunctuation,
+  toWebpMediaUrl,
   type ImageMeta,
   type RepoMeta,
   type VideoMeta,
@@ -92,14 +93,170 @@ function ExternalArrowIcon() {
   );
 }
 
+export function MediaPicture({
+  src,
+  alt,
+  className,
+  loading = 'lazy',
+  decoding = 'async',
+  onError,
+}: {
+  src: string;
+  alt: string;
+  className?: string;
+  loading?: 'lazy' | 'eager';
+  decoding?: 'async' | 'sync' | 'auto';
+  onError?: () => void;
+}) {
+  const webpSrc = toWebpMediaUrl(src);
+  const imgEl = (
+    <img
+      src={src}
+      alt={alt}
+      className={className}
+      loading={loading}
+      decoding={decoding}
+      onError={onError}
+    />
+  );
+
+  if (!webpSrc) return imgEl;
+  return (
+    <picture style={{ display: 'contents' }}>
+      <source srcSet={webpSrc} type="image/webp" />
+      {imgEl}
+    </picture>
+  );
+}
+
+export function ViewportVideo({
+  src,
+  poster,
+  className = 'home-loop-video',
+  active = true,
+}: {
+  src: string;
+  poster?: string;
+  className?: string;
+  active?: boolean;
+}) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const inViewRef = useRef(false);
+
+  useEffect(() => {
+    const el = videoRef.current;
+    if (!el) return;
+
+    const syncPlayback = () => {
+      if (inViewRef.current && active) {
+        if (el.preload === 'none') el.preload = 'metadata';
+        void el.play().catch(() => {});
+      } else {
+        el.pause();
+      }
+    };
+
+    if (!('IntersectionObserver' in window)) {
+      inViewRef.current = true;
+      syncPlayback();
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        inViewRef.current = entry.isIntersecting;
+        syncPlayback();
+      },
+      { rootMargin: '200px' },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [src, active]);
+
+  return (
+    <video
+      ref={videoRef}
+      className={className}
+      src={src}
+      poster={poster}
+      loop
+      muted
+      playsInline
+      preload="none"
+    />
+  );
+}
+
+export function ViewportYoutubePreview({
+  embedUrl,
+  posterUrl,
+  title,
+  className = 'home-loop-iframe',
+}: {
+  embedUrl: string;
+  posterUrl?: string;
+  title: string;
+  className?: string;
+}) {
+  const hostRef = useRef<HTMLDivElement>(null);
+  const [inView, setInView] = useState(false);
+
+  useEffect(() => {
+    const el = hostRef.current;
+    if (!el || !('IntersectionObserver' in window)) {
+      setInView(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setInView(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '250px' },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [embedUrl]);
+
+  return (
+    <div ref={hostRef} className={className}>
+      {inView ? (
+        <iframe
+          className={className}
+          src={embedUrl}
+          title={title}
+          allow="autoplay; encrypted-media; picture-in-picture"
+          loading="lazy"
+          referrerPolicy="strict-origin-when-cross-origin"
+          tabIndex={-1}
+        />
+      ) : (
+        posterUrl && (
+          <img
+            className="video-poster"
+            src={posterUrl}
+            alt=""
+            loading="lazy"
+            decoding="async"
+          />
+        )
+      )}
+    </div>
+  );
+}
+
 export function ChatImage({ item, lang }: { item: ImageMeta; lang: Locale }) {
   const [failed, setFailed] = useState(false);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const copy = UI_COPY[lang].media;
 
   const openLightbox = () => {
     const dialog = dialogRef.current;
     if (dialog && !dialog.open) {
+      setLightboxOpen(true);
       dialog.showModal();
     }
   };
@@ -128,9 +285,10 @@ export function ChatImage({ item, lang }: { item: ImageMeta; lang: Locale }) {
           onClick={openLightbox}
           aria-label={item.alt ? `${copy.expandAriaPrefix}: ${item.alt}` : copy.expandImageAria}
         >
-          <img
+          <MediaPicture
             src={item.src}
             alt={item.alt || copy.projectPreviewAlt}
+            loading="lazy"
             decoding="async"
             onError={() => setFailed(true)}
           />
@@ -154,6 +312,7 @@ export function ChatImage({ item, lang }: { item: ImageMeta; lang: Locale }) {
         ref={dialogRef}
         className="media-lightbox"
         aria-label={item.alt || copy.previewTitle}
+        onClose={() => setLightboxOpen(false)}
         onClick={(e) => {
           if (e.target === e.currentTarget) closeLightbox();
         }}
@@ -182,7 +341,13 @@ export function ChatImage({ item, lang }: { item: ImageMeta; lang: Locale }) {
             </div>
           </div>
           <div className="media-lightbox__stage">
-            <img src={item.src} alt={item.alt || copy.projectPreviewAlt} />
+            {lightboxOpen && (
+              <MediaPicture
+                src={item.src}
+                alt={item.alt || copy.projectPreviewAlt}
+                loading="eager"
+              />
+            )}
           </div>
         </div>
       </dialog>
@@ -318,29 +483,23 @@ export function ImageCarousel({
                     aria-label={`${copy.playVideoPrefix}: ${item.label}`}
                   >
                     {autoplayVideos && item.provider === 'file' ? (
-                      <video
+                      <ViewportVideo
                         className="video-poster"
                         src={item.url}
-                        autoPlay
-                        loop
-                        muted
-                        playsInline
-                        preload="metadata"
+                        poster={item.posterUrl}
+                        active={idx === activeIndex}
                       />
                     ) : autoplayVideos && item.provider === 'youtube' && item.embedUrl ? (
-                      <iframe
+                      <ViewportYoutubePreview
                         className="video-poster home-loop-iframe"
-                        src={buildLoopEmbedUrl(item.embedUrl)}
+                        embedUrl={buildLoopEmbedUrl(item.embedUrl)}
+                        posterUrl={item.posterUrl}
                         title={item.label}
-                        allow="autoplay; encrypted-media; picture-in-picture"
-                        loading="lazy"
-                        referrerPolicy="strict-origin-when-cross-origin"
-                        tabIndex={-1}
                       />
                     ) : (
                       <>
                         {item.posterUrl && !failedMap[idx] && (
-                          <img
+                          <MediaPicture
                             className="video-poster"
                             src={item.posterUrl}
                             alt={item.label}
@@ -371,10 +530,10 @@ export function ImageCarousel({
                     onClick={() => openLightbox(idx)}
                     aria-label={item.alt ? `${copy.expandAriaPrefix}: ${item.alt}` : copy.expandImageAria}
                   >
-                    <img
+                    <MediaPicture
                       src={item.src}
                       alt={item.alt || copy.projectPreviewAlt}
-                      loading="lazy"
+                      loading={idx === 0 ? 'eager' : 'lazy'}
                       decoding="async"
                       onError={() => setFailedMap((prev) => ({ ...prev, [idx]: true }))}
                     />
@@ -527,8 +686,12 @@ export function ImageCarousel({
                   )}
                 </div>
               ) : (
-                activeItem.kind === 'image' && (
-                  <img src={activeItem.src} alt={activeItem.alt || copy.projectPreviewAlt} />
+                lightboxOpen && activeItem.kind === 'image' && (
+                  <MediaPicture
+                    src={activeItem.src}
+                    alt={activeItem.alt || copy.projectPreviewAlt}
+                    loading="eager"
+                  />
                 )
               )}
             </div>
@@ -658,31 +821,24 @@ export function VideoCard({
             }
           >
             {autoplayPreview && item.provider === 'file' ? (
-              <video
+              <ViewportVideo
                 className="video-poster"
                 src={item.url}
-                autoPlay
-                loop
-                muted
-                playsInline
-                preload="metadata"
+                poster={item.posterUrl}
               />
             ) : autoplayPreview && item.provider === 'youtube' && item.embedUrl ? (
-              <iframe
+              <ViewportYoutubePreview
                 className="video-poster home-loop-iframe"
-                src={buildLoopEmbedUrl(item.embedUrl)}
+                embedUrl={buildLoopEmbedUrl(item.embedUrl)}
+                posterUrl={item.posterUrl}
                 title={item.label}
-                allow="autoplay; encrypted-media; picture-in-picture"
-                loading="lazy"
-                referrerPolicy="strict-origin-when-cross-origin"
-                tabIndex={-1}
               />
             ) : (
               <>
                 {showPoster && (
-                  <img
+                  <MediaPicture
                     className="video-poster"
-                    src={item.posterUrl}
+                    src={item.posterUrl!}
                     alt=""
                     loading="lazy"
                     decoding="async"
