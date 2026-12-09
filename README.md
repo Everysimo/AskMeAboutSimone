@@ -1,67 +1,67 @@
 # AskMeAboutSimone
 
-CV interattivo solo-chat in **React + Node + Google Gemini**, pensato per essere condiviso direttamente con i recruiter.
+Interactive AI CV & portfolio web application built with **React 19**, **TypeScript**, **Node.js / Express**, **Three.js**, and **Google Gemini** — live at **[simonespera.eu](https://simonespera.eu)**.
 
-## Setup rapido in locale
+Designed for tech recruiters and hiring managers to inspect verified projects, query STAR case studies through a strictly grounded AI assistant, and analyze role fit against a job description.
 
-1. Installa le dipendenze:
+---
+
+## Key Engineering Highlights
+
+- **Grounded AI Assistant (`server/chatHandler.ts`, `server/knowledge.ts`, `server/guardrail.ts`)**: Answers questions in English or Italian strictly from structured Markdown case studies (`knowledge/`) and CV data, with deterministic guardrails against ungrounded claims.
+- **Job Description Fit Analysis (`server/jdUrlExtractor.ts`)**: Extracts requirements from pasted JDs or career-page URLs to map relevant projects and verified metrics.
+- **Per-Company URL Tailoring**: Supports `?company=Datadog&role=Forward+Deployed+Engineer&theme=emerald&lang=en` to adapt page title, welcome badge, suggested prompts, email subject, and response context without touching code or a database (`themes`: `violet`, `teal`, `emerald`, `amber`, `slate`).
+- **3D Avatar & Media Optimization Pipeline (`scripts/optimize-media.mjs`)**: Generates progressive `Simone-lod0.glb` + Meshopt-compressed `Simone.glb`, `.webp` image sidecars, and `.mp4` `+faststart` / `.poster.webp` assets, verified by `npm test`.
+- **Dual Runtime Deployment**: Runs locally via Express (`server/devServer.ts`), in containers via `Dockerfile` / `docker-compose.yml`, or serverless on **Vercel** (`api/chat.ts`).
+
+---
+
+## Quick Start (Local)
+
+1. Install dependencies:
    ```bash
    npm install
    ```
-2. Crea `.env` partendo da `.env.example` e inserisci la tua chiave di [Google AI Studio](https://aistudio.google.com/):
+2. Copy `.env.example` to `.env` and add your [Google AI Studio](https://aistudio.google.com/) `GEMINI_API_KEY`:
    ```bash
    cp .env.example .env
    ```
-3. Aggiungi il tuo `cv.pdf` (o modifica i file `.md`) dentro la cartella `knowledge/`.
-4. Avvia frontend e backend insieme:
+3. Add your `cv.pdf` (or update the `.md` files) in `knowledge/`, and place the downloadable CV at `public/Simone_Spera_CV.pdf`.
+4. Start frontend and backend together:
    ```bash
    npm run dev
    ```
 
-## Link personalizzati per Azienda & Modalità Sponsor
+## Media Optimization & Tests
 
-Puoi inviare a ogni recruiter o azienda un URL personalizzato senza toccare file o database:
-- **Personalizzazione UI per azienda e ruolo**:
-  `https://tuodominio.vercel.app/?company=Datadog&role=Forward+Deployed+Engineer&theme=emerald`
-  Adatta automaticamente titolo pagina, badge `Simone Spera × Datadog`, messaggio di benvenuto, domande suggerite, oggetto dell'email precompilata "Contact now" e priorità contestuale delle risposte AI.
-  Temi colore disponibili (`theme`): `violet` (default), `teal`, `emerald`, `amber`, `slate`.
-- **Lingua iniziale**: aggiungi `&lang=en` o `&lang=it`.
-- **Modalità Sponsor ("È bravo, dovresti assumerlo", nascosta)**:
-  - **Globale**: imposta `SPONSOR_MODE=true` nelle variabili d'ambiente (`.env` o Vercel).
-  - **Per singolo link**: aggiungi `&ref=vip` (puoi cambiare `vip` modificando `SPONSOR_REF_CODE` in `.env`).
-
-## Aggiornare il PDF del pulsante "Download CV"
-
-Il pulsante **Download CV** nel footer scarica `public/Simone_Spera_CV.pdf`: sostituisci quel file con il tuo PDF aggiornato mantenendo lo stesso nome `Simone_Spera_CV.pdf`.
-
-## Aggiornare Immagini, Video o Modello 3D
-
-Quando aggiungi o sostituisci screenshot (`.png`/`.jpg`), video (`.mp4`) o il modello 3D (`public/media/Simone.glb`), esegui in locale prima del commit/deploy:
+When updating screenshots (`.png`/`.jpg`), videos (`.mp4`), or `public/media/Simone.glb` (video optimization requires `ffmpeg` in `PATH`):
 
 ```bash
 npm run optimize:media && npm test
+npm run build
 ```
 
-- **Immagini**: genera i sidecar `.webp` accanto agli originali (serviti via `<picture>` ai browser mantenendo compatibili i path in `knowledge/*.md`).
-- **Video `.mp4`**: richiede `ffmpeg` nel `PATH`; rimuove l'audio, applica `+faststart` e genera i poster `.poster.webp`.
-- **Modello 3D**: genera `public/media/Simone-lod0.glb` (anteprima rapida caricata per prima) e comprime `Simone.glb` con Meshopt.
-- `npm test` verifica che tutti gli asset e i relativi sidecar/poster esistano in `public/media/`.
+## Deployment
 
-## Deploy gratuito su Vercel (1 click)
+- **Vercel**: Import the repo on [Vercel](https://vercel.com/new), set `GEMINI_API_KEY` (and optionally `SPONSOR_MODE` / `SPONSOR_REF_CODE` for `&ref=vip` recruiter links), and deploy.
+- **Docker**:
+  ```bash
+  docker compose up -d --build
+  # Or standalone (responds on http://localhost:3001, healthcheck at /api/health):
+  docker build -t ask-me-about-simone .
+  docker run -d --name simone-chat -p 3001:3001 --env-file .env ask-me-about-simone
+  ```
 
-1. Carica il repository su GitHub (con i tuoi file in `knowledge/`).
-2. Importa il repository su [Vercel](https://vercel.com/new).
-3. Aggiungi `GEMINI_API_KEY` (e opzionalmente `SPONSOR_MODE` / `SPONSOR_REF_CODE`) nelle **Environment Variables** del progetto e clicca **Deploy**.
+---
 
-## Deploy con Docker
+<details>
+<summary>Documentazione in italiano (Setup &amp; Link personalizzati)</summary>
 
-Con Docker Compose (legge `.env` e monta `knowledge/`):
-```bash
-docker compose up -d --build
-```
-Oppure build/run singolo (es. per VPS, Railway, Render o Fly.io):
-```bash
-docker build -t ask-me-about-simone .
-docker run -d --name simone-chat -p 3001:3001 --env-file .env ask-me-about-simone
-```
-L'app risponde su `http://localhost:3001` (healthcheck su `/api/health`).
+CV interattivo in **React + Node + Google Gemini**, pensato per essere condiviso direttamente con i recruiter.
+
+- **Personalizzazione URL**: `?company=Datadog&role=Forward+Deployed+Engineer&theme=emerald&lang=en` adatta badge, messaggio di benvenuto, domande suggerite e oggetto email.
+- **Modalità Sponsor**: `SPONSOR_MODE=true` in `.env` oppure `&ref=vip` nell'URL (`SPONSOR_REF_CODE`).
+- **Download CV**: sostituisci `public/Simone_Spera_CV.pdf` mantenendo lo stesso nome file.
+- **Asset & Verifiche**: `npm run optimize:media && npm test` genera `.webp`, poster video e `Simone-lod0.glb` compresso con Meshopt, verificando che tutti gli asset citati esistano in `public/media/`.
+
+</details>
